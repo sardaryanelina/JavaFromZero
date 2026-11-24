@@ -99,7 +99,9 @@ body {
     text-transform: uppercase;
 }
 
-.learning-experience h2 {
+.learning-experience h2,
+.course-section h2 {
+    /* Shared heading styles with Course section */
     color: #292724;
     font-size: 2.5rem;
     font-weight: 600;
@@ -107,7 +109,9 @@ body {
     margin-bottom: 2.5rem;
 }
 
-.learning-experience .row {
+.learning-experience .row,
+.course-section .row {
+    /* Shared styles with Course section */
     row-gap: 2rem;
 }
 
@@ -118,9 +122,34 @@ body {
     letter-spacing: 1px;
 }
 
-.learning-experience h3 {
+.learning-experience h3,
+.course-section h3 {
+    /* Shared styles with Course section */
     color: #292724;
     font-size: 1.3rem;
     font-weight: 600;
     margin-bottom: 0.75rem;
+}
+
+/* Course section */
+.course-section {
+    padding: 5rem 0;
+}
+
+.course-section h2 {
+    margin-bottom: 1.5rem;
+}
+
+.course-description {
+    color: #514B45;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 650px;
+    margin-bottom: 2.5rem;
+}
+
+.course-section .col-md-6 p {
+    color: #514B45;
+    font-size: 1rem;
+    line-height: 1.6;
 }
