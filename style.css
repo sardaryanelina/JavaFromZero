@@ -1,0 +1,29 @@
+body {
+    background-color: #F7F3EC;
+    color: #292724;
+    font-family: Arial, sans-serif;
+}
+
+/* Navigation */
+.navbar {
+    background-color: #F7F3EC;
+    border-bottom: 1px solid #E5DED3;
+}
+
+.navbar-brand {
+    color: #292724;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.navbar .nav-link {
+    color: #514B45;
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-left: 1.5rem;
+}
+
+.navbar .nav-link:hover {
+    color: #8B5E3C;
+}
