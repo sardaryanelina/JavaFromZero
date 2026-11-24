@@ -85,3 +85,42 @@ body {
         font-size: 2.5rem;
     }
 }
+
+/* Learning Experience section */
+.learning-experience {
+    padding: 5rem 0;
+}
+
+.section-eyebrow {
+    color: #8B5E3C;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.learning-experience h2 {
+    color: #292724;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin-bottom: 2.5rem;
+}
+
+.learning-experience .row {
+    row-gap: 2rem;
+}
+
+.learning-experience .col-md-6>p:first-child {
+    color: #8B5E3C;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.learning-experience h3 {
+    color: #292724;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
