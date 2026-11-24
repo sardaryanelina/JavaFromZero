@@ -28,18 +28,67 @@ body {
     color: #8B5E3C;
 }
 
-/* Hero section */
-.hero {
-    padding: 6rem 0;
+
+/* Shared styles */
+
+/* Shared section spacing */
+.learning-experience,
+.course-section,
+.about {
+    padding: 5rem 0;
 }
 
-.hero-eyebrow {
+/* Shared h2 styling */
+.learning-experience h2,
+.course-section h2,
+.about h2 {
+    color: #292724;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin-bottom: 1.5rem;
+}
+
+/* Shared h3 styling */
+.learning-experience h3,
+.course-section h3 {
+    color: #292724;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+/* Shared eyebrow styling */
+.hero-eyebrow,
+.section-eyebrow {
     color: #8B5E3C;
     font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: 1.5px;
     text-transform: uppercase;
 }
+
+/* Shared row spacing */
+.learning-experience .row,
+.course-section .row {
+    row-gap: 2rem;
+}
+
+/* Shared description styling */
+.hero-description,
+.course-description,
+.about-description {
+    color: #514B45;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+/* Hero section */
+.hero {
+    padding: 6rem 0;
+}
+
 
 .hero h1 {
     font-size: 4rem;
@@ -56,10 +105,6 @@ body {
 }
 
 .hero-description {
-    color: #514B45;
-    font-size: 1.1rem;
-    line-height: 1.7;
-    max-width: 650px;
     margin-top: 1.5rem;
 }
 
@@ -79,40 +124,10 @@ body {
     color: #FFFFFF;
 }
 
-/* Responsive styles */
-@media (max-width: 767px) {
-    .hero h1 {
-        font-size: 2.5rem;
-    }
-}
 
 /* Learning Experience section */
-.learning-experience {
-    padding: 5rem 0;
-}
-
-.section-eyebrow {
-    color: #8B5E3C;
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
-.learning-experience h2,
-.course-section h2 {
-    /* Shared heading styles with Course section */
-    color: #292724;
-    font-size: 2.5rem;
-    font-weight: 600;
-    letter-spacing: -1px;
+.learning-experience h2 {
     margin-bottom: 2.5rem;
-}
-
-.learning-experience .row,
-.course-section .row {
-    /* Shared styles with Course section */
-    row-gap: 2rem;
 }
 
 .learning-experience .col-md-6>p:first-child {
@@ -122,29 +137,8 @@ body {
     letter-spacing: 1px;
 }
 
-.learning-experience h3,
-.course-section h3 {
-    /* Shared styles with Course section */
-    color: #292724;
-    font-size: 1.3rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-}
-
 /* Course section */
-.course-section {
-    padding: 5rem 0;
-}
-
-.course-section h2 {
-    margin-bottom: 1.5rem;
-}
-
 .course-description {
-    color: #514B45;
-    font-size: 1.1rem;
-    line-height: 1.7;
-    max-width: 650px;
     margin-bottom: 2.5rem;
 }
 
@@ -152,4 +146,11 @@ body {
     color: #514B45;
     font-size: 1rem;
     line-height: 1.6;
+}
+
+/* Responsive styles */
+@media (max-width: 767px) {
+    .hero h1 {
+        font-size: 2.5rem;
+    }
 }
