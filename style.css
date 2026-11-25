@@ -35,7 +35,7 @@ body {
 .learning-experience,
 .course-section,
 .about {
-    padding: 5rem 0;
+    padding: 4rem 0;
 }
 
 /* Shared h2 styling */
@@ -84,6 +84,12 @@ body {
     max-width: 650px;
 }
 
+/* Alternating section backgrounds */
+.learning-experience,
+.about {
+    background-color: #F0EAE1;
+}
+
 /* Hero section */
 .hero {
     padding: 6rem 0;
@@ -130,11 +136,17 @@ body {
     margin-bottom: 2.5rem;
 }
 
-.learning-experience .col-md-6>p:first-child {
+.learning-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: #EEDBC9;
     color: #8B5E3C;
-    font-size: 0.9rem;
     font-weight: 600;
-    letter-spacing: 1px;
+    flex-shrink: 0;
 }
 
 /* Course section */
@@ -148,6 +160,10 @@ body {
     line-height: 1.6;
 }
 
+/* About section */
+.about img {
+    max-width: 400px;
+}
 
 /* Footer */
 .site-footer {
@@ -166,5 +182,15 @@ body {
 @media (max-width: 767px) {
     .hero h1 {
         font-size: 2.5rem;
+    }
+
+    .hero {
+        padding: 4rem 0;
+    }
+
+    .learning-experience,
+    .course-section,
+    .about {
+        padding: 3rem 0;
     }
 }
