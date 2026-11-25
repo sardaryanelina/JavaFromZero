@@ -116,9 +116,197 @@
                         Choose a class that fits your schedule to begin learning Java.
                     </p>
 
-                    <button type="button" class="btn auth-btn">
+                    <button type="button" class="btn auth-btn" data-bs-toggle="modal"
+                        data-bs-target="#availableClassesModal">
                         Browse available classes
                     </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Available classes modal -->
+    <div class="modal fade" id="availableClassesModal" tabindex="-1" aria-labelledby="availableClassesModalTitle"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="availableClassesModalTitle">
+                        Available classes
+                    </h2>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <p>Choose a class that fits your schedule.</p>
+
+                    <!-- Group A -->
+                    <div class="border rounded p-3 mb-3">
+                        <h3 class="fs-5">Group A - Java for Beginners</h3>
+
+                        <p class="mb-1">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            Monday &amp; Wednesday
+                        </p>
+
+                        <p class="mb-1">
+                            <i class="bi bi-clock me-2"></i>
+                            6:00 PM - 7:30 PM (Montreal time)
+                        </p>
+
+                        <p class="mb-3">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Starts January 11, 2027
+                        </p>
+
+                        <button type="button" class="btn auth-btn">
+                            Select Group A
+                        </button>
+                    </div>
+
+                    <!-- Group B -->
+                    <div class="border rounded p-3 mb-3">
+                        <h3 class="fs-5">Group B — Java for Beginners</h3>
+
+                        <p class="mb-1">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            Tuesday &amp; Thursday
+                        </p>
+
+                        <p class="mb-1">
+                            <i class="bi bi-clock me-2"></i>
+                            10:00 AM – 11:30 AM (Montreal time)
+                        </p>
+
+                        <p class="mb-3">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            Starts January 12, 2027
+                        </p>
+
+                        <button type="button" class="btn auth-btn">
+                            Select Group B
+                        </button>
+                    </div>
+
+                    <!-- Request another class time -->
+                    <div class="border rounded p-3">
+                        <h3 class="fs-5">Request another class time</h3>
+
+                        <p>
+                            Select the days and times that work for you.
+                            We'll contact you if a suitable class becomes available.
+                        </p>
+
+                        <button type="button" class="btn auth-btn" data-bs-toggle="collapse"
+                            data-bs-target="#availabilityForm" aria-expanded="false" aria-controls="availabilityForm">
+                            Choose my availability
+                        </button>
+
+                        <div class="collapse mt-4" id="availabilityForm">
+                            <form id="classAvailabilityForm">
+
+                                <!-- Preferred day of the week -->
+                                <fieldset>
+                                    <legend class="fs-6 fw-semibold">
+                                        Which days work for you?
+                                    </legend>
+
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Monday" id="dayMonday">
+                                                <label class="form-check-label" for="dayMonday">Monday</label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Tuesday" id="dayTuesday">
+                                                <label class="form-check-label" for="dayTuesday">Tuesday</label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Wednesday" id="dayWednesday">
+                                                <label class="form-check-label" for="dayWednesday">Wednesday</label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Thursday" id="dayThursday">
+                                                <label class="form-check-label" for="dayThursday">Thursday</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-sm-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Friday" id="dayFriday">
+                                                <label class="form-check-label" for="dayFriday">Friday</label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Saturday" id="daySaturday">
+                                                <label class="form-check-label" for="daySaturday">Saturday</label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="days"
+                                                    value="Sunday" id="daySunday">
+                                                <label class="form-check-label" for="daySunday">Sunday</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Preferred time range -->
+                                <fieldset class="mt-4">
+                                    <legend class="fs-6 fw-semibold">
+                                        Preferred time range
+                                    </legend>
+
+                                    <div class="row g-3">
+                                        <div class="col-sm-6">
+                                            <label for="preferredStartTime" class="form-label">From</label>
+                                            <input type="time" class="form-control" id="preferredStartTime"
+                                                name="startTime" required>
+                                        </div>
+
+                                        <div class="col-sm-6">
+                                            <label for="preferredEndTime" class="form-label">To</label>
+                                            <input type="time" class="form-control" id="preferredEndTime" name="endTime"
+                                                required>
+                                        </div>
+                                    </div>
+
+                                    <p class="form-text mt-2">All times in Montreal time (ET).</p>
+                                </fieldset>
+
+                                <!-- Additional information -->
+                                <div class="mt-4">
+                                    <label for="availabilityNotes" class="form-label fw-semibold">
+                                        Additional information (optional)
+                                    </label>
+
+                                    <textarea class="form-control" id="availabilityNotes" name="notes" rows="3"
+                                        placeholder="For example, I prefer weekend classes."></textarea>
+                                </div>
+
+                                <!-- Submit button -->
+                                <button type="submit" class="btn auth-btn mt-4" disabled>
+                                    Submit availability request
+                                </button>
+
+                            </form>
+                        </div>
+
+                    </div>
                 </div>
 
             </div>
