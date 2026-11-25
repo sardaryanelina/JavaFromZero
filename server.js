@@ -1,11 +1,35 @@
-// require() loads the Express package we installed using npm.
+// Loads Express for handling HTTP requests and responses.
 const express = require("express");
+
+// Hashes and verifies user passwords securely.
+const bcrypt = require("bcrypt");
+
+// Provides file system operations for reading and writing student data.
+const fs = require("fs");
+
+// Constructs file and directory paths across operating systems.
+const path = require("path");
 
 // This creates an Express application that will handle requests from the browser.
 const app = express();
 
 // Port on which the Express server listens.
 const PORT = 3000;
+
+// Store student records outside the public directory
+// to prevent direct access through the browser.
+const DATA_DIR = path.join(__dirname, "data");
+const USERS_FILE = path.join(DATA_DIR, "users.json");
+
+// Create the data directory if it does not exist.
+if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR);
+}
+
+// Initialize an empty user list if the file does not exist.
+if (!fs.existsSync(USERS_FILE)) {
+    fs.writeFileSync(USERS_FILE, "[]");
+}
 
 // Allows Express to read JSON data sent in HTTP requests.
 app.use(express.json());
