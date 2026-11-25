@@ -86,10 +86,10 @@ body {
 
 /* Shared icon styling */
 .feature-icon {
-    display: block;
     color: #8B5E3C;
-    font-size: 1.8rem;
-    margin-bottom: 0.75rem;
+    font-size: 2.2rem;
+    line-height: 1;
+    flex-shrink: 0;
 }
 
 /* Alternating section backgrounds */
