@@ -254,3 +254,58 @@ body {
 .auth-switch a:hover {
     text-decoration: underline;
 }
+
+/* Student Dashboard */
+
+.dashboard-section {
+    padding: 4rem 0;
+    background-color: #F7F3EC;
+}
+
+.dashboard-section h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+}
+
+.dashboard-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E5DED3;
+    border-radius: 0.9rem;
+    padding: 2rem;
+    height: 100%;
+}
+
+.dashboard-card i {
+    font-size: 1.8rem;
+    color: #8B5E3C;
+}
+
+.dashboard-card h2 {
+    font-size: 1.25rem;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-card p {
+    color: #6B625A;
+    margin-bottom: 0;
+}
+
+.dashboard-card-link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.dashboard-card-link:hover .dashboard-card,
+.dashboard-card-button:hover {
+    border-color: #8B5E3C;
+}
+
+.dashboard-card-button {
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
