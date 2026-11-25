@@ -84,6 +84,14 @@ body {
     max-width: 650px;
 }
 
+/* Shared icon styling */
+.feature-icon {
+    display: block;
+    color: #8B5E3C;
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+}
+
 /* Alternating section backgrounds */
 .learning-experience,
 .about {
