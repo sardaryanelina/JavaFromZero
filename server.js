@@ -9,8 +9,7 @@ const PORT = 3000;
 
 // app.use() registers functionality that Express uses when handling requests
 // express.static() allows Express to serve files such as HTML, CSS, JavaScript, and images.
-// __dirname means the directory containing server.js, which is currently JavaFromZero folder
-app.use(express.static(__dirname));
+app.use(express.static("public"));
 
 // app.listen() starts the server. The arrow function () => { ... } runs when the server starts listening.
 app.listen(PORT, () => {
