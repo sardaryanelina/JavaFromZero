@@ -51,13 +51,12 @@ registerForm.addEventListener("submit", (event) => {
                     window.location.href = "login.html";
                 }
             });
+        })
+        .catch(error => {
+            // Handle network errors and unexpected response-processing errors.
+            console.error("Registration error:", error);
+
+            alert("Unable to complete registration. Please try again later.");
         });
-
-    // Temporarily verify that the form submission is detected.
-    console.log("Registration form submitted.");
-
-    // Temporarily verify that the form values are retrieved.
-    console.log("Name:", name);
-    console.log("Email:", email);
 
 });
