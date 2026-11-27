@@ -42,8 +42,53 @@ app.use(express.static("public"));
 app.post("/api/register", (req, res) => {
 
     // Read the student's information from the request body.
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
 
+    // Validate that all required registration fields are provided.
+    if (!name || !email || !password) {
+        return res.status(400).json({
+            message: "All fields are required."
+        });
+    }
+
+    // Ensure that all registration fields are strings.
+    if (typeof name !== "string" ||
+        typeof email !== "string" ||
+        typeof password !== "string") {
+        return res.status(400).json({
+            message: "All fields must be strings."
+        });
+    }
+
+    // Reject fields containing only whitespace.
+    if (!name.trim() || !email.trim() || !password.trim()) {
+        return res.status(400).json({
+            message: "Fields cannot contain only whitespace."
+        });
+    }
+
+    // Validate the email address format.
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email.trim())) {
+        return res.status(400).json({
+            message: "Invalid email address."
+        });
+    }
+
+    // Enforce the minimum password length.
+    if (password.length < 8) {
+        return res.status(400).json({
+            message: "Password must be at least 8 characters long."
+        });
+    }
+
+    // Prevent passwords exceeding bcrypt's 72-byte limit.
+    if (Buffer.byteLength(password, "utf8") > 72) {
+        return res.status(400).json({
+            message: "Password must not exceed 72 bytes."
+        });
+    }
     // Temporary test logging. Never log passwords.
     console.log("Registration request received for:", email);
 
