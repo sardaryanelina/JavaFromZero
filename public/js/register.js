@@ -19,6 +19,40 @@ registerForm.addEventListener("submit", (event) => {
         return;
     }
 
+    // Send the registration information to the backend API.
+    fetch("/api/register", {
+
+        // Use POST because we are creating a new student account.
+        method: "POST",
+
+        // Inform the server that the request body contains JSON data.
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        // Convert the registration information into a JSON string.
+        body: JSON.stringify({
+            name: name,
+            email: email,
+            password: password
+        })
+
+    })
+        .then(response => {
+            return response.json().then(data => {
+                // Display the server's error message if registration fails.
+                if (!response.ok) {
+                    alert(data.message);
+                } else {
+                    // Inform the student that the account was created successfully.
+                    alert("Your account has been created successfully!");
+
+                    // Redirect the student to the login page.
+                    window.location.href = "login.html";
+                }
+            });
+        });
+
     // Temporarily verify that the form submission is detected.
     console.log("Registration form submitted.");
 
