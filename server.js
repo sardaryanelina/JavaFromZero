@@ -90,8 +90,20 @@ app.post("/api/register", (req, res) => {
         });
     }
 
-    // Read existing student accounts from the JSON file.
-    const users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+    // Store existing student accounts.
+    let users;
+
+    try {
+        // Read and parse existing student accounts.
+        users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+    } catch (error) {
+        // Log the error on the server and return a safe response.
+        console.error("Failed to read student records:", error);
+
+        return res.status(500).json({
+            message: "Unable to process registration."
+        });
+    }
 
     // Normalize the email address for consistent account identification.
     const normalizedEmail = email.trim().toLowerCase();
