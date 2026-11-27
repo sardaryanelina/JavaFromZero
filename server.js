@@ -89,8 +89,21 @@ app.post("/api/register", (req, res) => {
             message: "Password must not exceed 72 bytes."
         });
     }
-    // Temporary test logging. Never log passwords.
-    console.log("Registration request received for:", email);
+
+    // Read existing student accounts from the JSON file.
+    const users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+
+    // Normalize the email address for consistent account identification.
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check whether an account with this email already exists.
+    const existingUser = users.find(user => user.email === normalizedEmail);
+
+    if (existingUser) {
+        return res.status(409).json({
+            message: "An account with this email already exists."
+        });
+    }
 
     // Send a response back to the browser.
     res.json({ message: "Registration request received successfully!" });
