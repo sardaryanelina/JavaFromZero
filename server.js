@@ -148,6 +148,24 @@ app.post("/api/register", (req, res) => {
     res.json({ message: "Registration request received successfully!" });
 });
 
+// Handle student login requests.
+app.post("/api/login", (req, res) => {
+
+    // Retrieve the login credentials from the request body.
+    const { email, password } = req.body || {};
+
+    // Validate that both login credentials are provided as non-empty strings.
+    if (typeof email !== "string" || typeof password !== "string" ||
+        !email.trim() || !password) {
+        return res.status(400).json({
+            message: "Email and password are required."
+        });
+    }
+
+    res.json({ message: "Login request received successfully!" });
+
+});
+
 // app.listen() starts the server. The arrow function () => { ... } runs when the server starts listening.
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
