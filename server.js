@@ -117,6 +117,33 @@ app.post("/api/register", (req, res) => {
         });
     }
 
+    try {
+        // Hash the password before storing the student account.
+        const hashedPassword = bcrypt.hashSync(password, 10);
+
+        // Create a student record containing validated information
+        // and the hashed password.
+        const newUser = {
+            name: name.trim(),
+            email: normalizedEmail,
+            password: hashedPassword
+        };
+
+        // Add the new student account to the existing users array.
+        users.push(newUser);
+
+        // Save the updated student accounts to the JSON file.
+        fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+
+    } catch (error) {
+        // Log the server-side error and return a safe response.
+        console.error("Failed to create student account:", error);
+
+        return res.status(500).json({
+            message: "Unable to create student account."
+        });
+    }
+
     // Send a response back to the browser.
     res.json({ message: "Registration request received successfully!" });
 });
