@@ -162,6 +162,13 @@ app.post("/api/login", (req, res) => {
         });
     }
 
+    // Prevent passwords exceeding bcrypt's 72-byte limit.
+    if (Buffer.byteLength(password, "utf8") > 72) {
+        return res.status(400).json({
+            message: "Password must not exceed 72 bytes."
+        });
+    }
+
     // Store existing student accounts.
     let users;
 
@@ -185,6 +192,16 @@ app.post("/api/login", (req, res) => {
 
     // Reject login if the student account does not exist.
     if (!user) {
+        return res.status(401).json({
+            message: "Invalid email or password."
+        });
+    }
+
+    // Verify the entered password against the stored password hash.
+    const isPasswordValid = bcrypt.compareSync(password, user.password);
+
+    // Reject login if the password is incorrect.
+    if (!isPasswordValid) {
         return res.status(401).json({
             message: "Invalid email or password."
         });
