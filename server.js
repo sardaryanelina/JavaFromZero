@@ -1,5 +1,11 @@
+// Loads environment variables from the .env file.
+process.loadEnvFile();
+
 // Loads Express for handling HTTP requests and responses.
 const express = require("express");
+
+// Provides server-side session management for student authentication.
+const session = require("express-session");
 
 // Hashes and verifies user passwords securely.
 const bcrypt = require("bcrypt");
@@ -33,6 +39,13 @@ if (!fs.existsSync(USERS_FILE)) {
 
 // Allows Express to read JSON data sent in HTTP requests.
 app.use(express.json());
+
+// Configures server-side session management.
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false
+}));
 
 // app.use() registers functionality that Express uses when handling requests
 // express.static() allows Express to serve files such as HTML, CSS, JavaScript, and images.
