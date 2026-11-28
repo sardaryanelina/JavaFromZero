@@ -162,6 +162,34 @@ app.post("/api/login", (req, res) => {
         });
     }
 
+    // Store existing student accounts.
+    let users;
+
+    try {
+        // Read and parse existing student accounts.
+        users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+    } catch (error) {
+        // Log the error on the server and return a safe response.
+        console.error("Failed to read student records:", error);
+
+        return res.status(500).json({
+            message: "Unable to process login."
+        });
+    }
+
+    // Normalize the email address for consistent account identification.
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Find the registered student by email.
+    const user = users.find(user => user.email === normalizedEmail);
+
+    // Reject login if the student account does not exist.
+    if (!user) {
+        return res.status(401).json({
+            message: "Invalid email or password."
+        });
+    }
+
     res.json({ message: "Login request received successfully!" });
 
 });
