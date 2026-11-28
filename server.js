@@ -51,6 +51,28 @@ app.use(session({
 // express.static() allows Express to serve files such as HTML, CSS, JavaScript, and images.
 app.use(express.static("public"));
 
+// Prevents unauthenticated users from accessing protected pages.
+function requireAuth(req, res, next) {
+
+    // Redirect visitors to the login page if no authenticated session exists.
+    if (!req.session.user) {
+        return res.redirect("/login.html");
+    }
+
+    // Allow authenticated students to continue to the requested route.
+    next();
+}
+
+// Serves the private dashboard only to authenticated students.
+app.get("/dashboard.html", requireAuth, (req, res) => {
+
+    // Prevent the browser from caching the private dashboard.
+    res.set("Cache-Control", "no-store");
+
+    // Send the protected dashboard HTML file to the authenticated student.
+    res.sendFile(path.join(__dirname, "private", "dashboard.html"));
+});
+
 // Handles registration requests sent to /api/register.
 app.post("/api/register", (req, res) => {
 
