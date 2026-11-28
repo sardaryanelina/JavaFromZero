@@ -220,7 +220,34 @@ app.post("/api/login", (req, res) => {
         });
     }
 
-    res.json({ message: "Login request received successfully!" });
+    // Regenerate the session ID to prevent session fixation attacks.
+    req.session.regenerate((error) => {
+        if (error) {
+            console.error("Failed to create student session:", error);
+            return res.status(500).json({
+                message: "Unable to complete login."
+            });
+        }
+
+        // Store the authenticated student's identity in the session.
+        req.session.user = {
+            name: user.name,
+            email: user.email
+        };
+
+        // Save the session before confirming successful login.
+        req.session.save((error) => {
+            if (error) {
+                console.error("Failed to save student session:", error);
+                return res.status(500).json({
+                    message: "Unable to complete login."
+                });
+            }
+
+            // Confirm that the student has successfully logged in.
+            res.json({ message: "Login successful!" });
+        });
+    });
 
 });
 
