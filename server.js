@@ -73,6 +73,45 @@ app.get("/dashboard.html", requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, "private", "dashboard.html"));
 });
 
+// Returns the authenticated student's information.
+app.get("/api/me", (req, res) => {
+
+    // Prevent caching of private student information.
+    res.set("Cache-Control", "no-store");
+
+    // Reject requests from unauthenticated visitors.
+    if (!req.session.user) {
+        return res.status(401).json({
+            message: "Authentication required."
+        });
+    }
+
+    // Return the student's name and email from the session.
+    res.json(req.session.user);
+});
+
+// Handles student logout requests.
+app.post("/api/logout", (req, res) => {
+
+    // Destroy the student's session on the server.
+    req.session.destroy((error) => {
+
+        // Handle session destruction errors.
+        if (error) {
+            console.error("Logout error:", error);
+            return res.status(500).json({
+                message: "Unable to log out."
+            });
+        }
+
+        // Remove the session ID cookie from the browser.
+        res.clearCookie("connect.sid");
+
+        // Confirm successful logout.
+        res.json({ message: "Logout successful!" });
+    });
+});
+
 // Handles registration requests sent to /api/register.
 app.post("/api/register", (req, res) => {
 

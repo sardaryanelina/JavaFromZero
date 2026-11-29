@@ -28,6 +28,23 @@ body {
     color: #8B5E3C;
 }
 
+/* Dashboard logout button */
+.logout-btn {
+    color: #8B5E3C;
+    border: 1px solid #8B5E3C;
+    border-radius: 6px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* Logout button hover and keyboard focus */
+.logout-btn:hover,
+.logout-btn:focus-visible {
+    background-color: #8B5E3C;
+    border-color: #8B5E3C;
+    color: #FFFFFF;
+}
 
 /* Shared styles */
 
