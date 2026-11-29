@@ -39,17 +39,17 @@ const CLASSES = [
         id: "group-a",
         name: "Java for Beginners",
         group: "Group A",
-        days: "Monday & Wednesday",
-        time: "6:00–7:30 PM",
-        startDate: "2027-01-11"
+        days: "Monday & Thursday",
+        time: "7:00–8:00 PM",
+        startDate: "2027-01-18"
     },
     {
         id: "group-b",
         name: "Java for Beginners",
         group: "Group B",
-        days: "Tuesday & Thursday",
-        time: "10:00–11:30 AM",
-        startDate: "2027-01-12"
+        days: "Tuesday & Friday",
+        time: "7:00–8:00 PM",
+        startDate: "2027-01-19"
     }
 ];
 
@@ -360,6 +360,11 @@ app.post("/api/login", (req, res) => {
         });
     });
 
+});
+
+// Returns the available course groups to authenticated students.
+app.get("/api/classes", requireApiAuth, (req, res) => {
+    res.json(CLASSES);
 });
 
 // Retrieves the authenticated student's class enrollment.
