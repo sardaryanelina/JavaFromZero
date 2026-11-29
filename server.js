@@ -53,6 +53,17 @@ const CLASSES = [
     }
 ];
 
+// Defines valid weekdays for student availability requests.
+const VALID_DAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+];
+
 // Create the data directory if it does not exist.
 if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR);
@@ -111,6 +122,89 @@ function requireApiAuth(req, res, next) {
 
     // Allow authenticated requests to continue.
     next();
+}
+
+// Validates student availability request information.
+function validateAvailability(days, startTime, endTime, notes) {
+
+    // Require at least one valid weekday.
+    if (!Array.isArray(days) ||
+        days.length === 0 ||
+        !days.every(day => VALID_DAYS.includes(day))) {
+        return "Please select valid days.";
+    }
+
+    // Prevent duplicate weekdays.
+    if (new Set(days).size !== days.length) {
+        return "Duplicate days are not allowed.";
+    }
+    // Validate the 24-hour time format with 15-minute intervals.
+    const timeRegex = /^([01]\d|2[0-3]):(00|15|30|45)$/;
+
+    if (typeof startTime !== "string" ||
+        typeof endTime !== "string" ||
+        !timeRegex.test(startTime) ||
+        !timeRegex.test(endTime)) {
+        return "Please select valid times in 15-minute intervals.";
+    }
+
+    // Ensure the end time is later than the start time.
+    if (startTime >= endTime) {
+        return "End time must be later than start time.";
+    }
+
+    // Validate optional additional information.
+    if (typeof notes !== "string" || notes.length > 500) {
+        return "Additional information must be text and cannot exceed 500 characters.";
+    }
+
+    // Return null when all information is valid.
+    return null;
+}
+
+// Safely saves JSON data by replacing the original file
+// only after the temporary file has been written successfully.
+function saveJsonFile(filePath, data) {
+
+    const tempPath = filePath + ".tmp";
+
+    fs.writeFileSync(
+        tempPath,
+        JSON.stringify(data, null, 2)
+    );
+
+    fs.renameSync(tempPath, filePath);
+}
+
+// Saves a new student selection and removes the previous one.
+// Restores the destination records if the second save fails.
+function saveTransition(
+    destinationFile,
+    destinationRecords,
+    sourceFile,
+    sourceRecords
+) {
+
+    // Preserve the original destination records for rollback.
+    const originalRecords = JSON.parse(
+        fs.readFileSync(destinationFile, "utf8")
+    );
+
+    // Save the student's new selection first.
+    saveJsonFile(destinationFile, destinationRecords);
+
+    try {
+
+        // Remove the student's previous selection.
+        saveJsonFile(sourceFile, sourceRecords);
+
+    } catch (error) {
+
+        // Restore the original destination records if removal fails.
+        saveJsonFile(destinationFile, originalRecords);
+
+        throw error;
+    }
 }
 
 // Serves the private dashboard only to authenticated students.
@@ -399,8 +493,8 @@ app.get("/api/enrollment", requireApiAuth, (req, res) => {
 // Creates a class enrollment for the authenticated student.
 app.post("/api/enrollment", requireApiAuth, (req, res) => {
 
-    // Retrieve the selected class ID.
-    const { classId } = req.body || {};
+    // Retrieve the selected class ID and transition confirmation.
+    const { classId, confirmTransition = false } = req.body || {};
 
     // Verify that the selected class exists.
     const selectedClass = CLASSES.find(
@@ -433,19 +527,53 @@ app.post("/api/enrollment", requireApiAuth, (req, res) => {
             });
         }
 
+        // Read existing availability requests.
+        const requests = JSON.parse(
+            fs.readFileSync(AVAILABILITY_FILE, "utf8")
+        );
+
+        // Check whether the student has an active availability request.
+        const existingRequest = requests.find(
+            item => item.email === email
+        );
+
+        // Require confirmation before replacing an availability request.
+        if (existingRequest && confirmTransition !== true) {
+            return res.status(409).json({
+                message: "Enrolling in a class will withdraw your availability request.",
+                requiresConfirmation: true
+            });
+        }
+
         // Create the student's enrollment record.
         const enrollment = {
             email: email,
             classId: selectedClass.id
         };
 
-        // Add and save the enrollment.
+        // Add the student's new enrollment.
         enrollments.push(enrollment);
 
-        fs.writeFileSync(
-            ENROLLMENTS_FILE,
-            JSON.stringify(enrollments, null, 2)
-        );
+        if (existingRequest) {
+
+            // Remove only the authenticated student's availability request.
+            const remainingRequests = requests.filter(
+                item => item.email !== email
+            );
+
+            // Save the enrollment and withdraw the previous request.
+            saveTransition(
+                ENROLLMENTS_FILE,
+                enrollments,
+                AVAILABILITY_FILE,
+                remainingRequests
+            );
+
+        } else {
+
+            // Save a regular enrollment when no transition is needed.
+            saveJsonFile(ENROLLMENTS_FILE, enrollments);
+        }
 
         // Confirm successful enrollment creation.
         res.status(201).json({
@@ -500,14 +628,23 @@ app.put("/api/enrollment", requireApiAuth, (req, res) => {
             });
         }
 
+        // Read existing availability requests.
+        const requests = JSON.parse(
+            fs.readFileSync(AVAILABILITY_FILE, "utf8")
+        );
+
+        // Prevent updates when conflicting student records exist.
+        if (requests.some(item => item.email === email)) {
+            return res.status(409).json({
+                message: "Conflicting enrollment and availability records exist."
+            });
+        }
+
         // Update the student's class selection.
         enrollment.classId = selectedClass.id;
 
-        // Save the updated enrollments.
-        fs.writeFileSync(
-            ENROLLMENTS_FILE,
-            JSON.stringify(enrollments, null, 2)
-        );
+        // Safely save the updated enrollments.
+        saveJsonFile(ENROLLMENTS_FILE, enrollments);
 
         // Confirm successful enrollment update.
         res.json({
@@ -551,11 +688,8 @@ app.delete("/api/enrollment", requireApiAuth, (req, res) => {
         // Remove only the authenticated student's enrollment.
         enrollments.splice(enrollmentIndex, 1);
 
-        // Save the remaining enrollments.
-        fs.writeFileSync(
-            ENROLLMENTS_FILE,
-            JSON.stringify(enrollments, null, 2)
-        );
+        // Safely save the remaining enrollments.
+        saveJsonFile(ENROLLMENTS_FILE, enrollments);
 
         // Confirm successful enrollment cancellation.
         res.json({
@@ -567,6 +701,258 @@ app.delete("/api/enrollment", requireApiAuth, (req, res) => {
 
         res.status(500).json({
             message: "Unable to cancel enrollment."
+        });
+    }
+});
+
+// Retrieves the authenticated student's availability request.
+app.get("/api/availability", requireApiAuth, (req, res) => {
+
+    // Prevent caching of private student information.
+    res.set("Cache-Control", "no-store");
+
+    try {
+        // Read existing availability requests.
+        const requests = JSON.parse(
+            fs.readFileSync(AVAILABILITY_FILE, "utf8")
+        );
+
+        // Find the authenticated student's request.
+        const availability = requests.find(
+            item => item.email === req.session.user.email
+        );
+
+        // Return the request or null if none exists.
+        res.json({ availability: availability || null });
+
+    } catch (error) {
+        console.error("Failed to retrieve availability:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve availability."
+        });
+    }
+});
+
+// Creates an availability request for the authenticated student.
+app.post("/api/availability", requireApiAuth, (req, res) => {
+
+    // Retrieve availability information and transition confirmation.
+    const {
+        days,
+        startTime,
+        endTime,
+        notes = "",
+        confirmTransition = false
+    } = req.body || {};
+
+    // Validate the submitted information.
+    const validationError = validateAvailability(
+        days, startTime, endTime, notes
+    );
+
+    if (validationError) {
+        return res.status(400).json({
+            message: validationError
+        });
+    }
+
+    try {
+        // Read existing availability requests.
+        const requests = JSON.parse(
+            fs.readFileSync(AVAILABILITY_FILE, "utf8")
+        );
+
+        // Identify the authenticated student.
+        const email = req.session.user.email;
+
+        // Prevent duplicate availability requests.
+        const existingRequest = requests.find(
+            item => item.email === email
+        );
+
+        if (existingRequest) {
+            return res.status(409).json({
+                message: "You already have an availability request."
+            });
+        }
+
+        // Read existing class enrollments.
+        const enrollments = JSON.parse(
+            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
+        );
+
+        // Check whether the student is currently enrolled.
+        const existingEnrollment = enrollments.find(
+            item => item.email === email
+        );
+
+        // Require confirmation before cancelling an existing enrollment.
+        if (existingEnrollment && confirmTransition !== true) {
+            return res.status(409).json({
+                message: "Submitting availability will cancel your current enrollment.",
+                requiresConfirmation: true
+            });
+        }
+
+        // Create the student's availability record.
+        const availability = {
+            email: email,
+            days: days,
+            startTime: startTime,
+            endTime: endTime,
+            notes: notes.trim()
+        };
+
+        // Add the student's new availability request.
+        requests.push(availability);
+
+        if (existingEnrollment) {
+
+            // Remove only the authenticated student's enrollment.
+            const remainingEnrollments = enrollments.filter(
+                item => item.email !== email
+            );
+
+            // Save availability and cancel the previous enrollment.
+            saveTransition(
+                AVAILABILITY_FILE,
+                requests,
+                ENROLLMENTS_FILE,
+                remainingEnrollments
+            );
+
+        } else {
+
+            // Save a regular availability request.
+            saveJsonFile(AVAILABILITY_FILE, requests);
+        }
+
+        // Confirm successful submission.
+        res.status(201).json({
+            message: "Availability submitted successfully!",
+            availability: availability
+        });
+
+    } catch (error) {
+        console.error("Failed to create availability:", error);
+
+        res.status(500).json({
+            message: "Unable to submit availability."
+        });
+    }
+});
+
+// Updates the authenticated student's availability request.
+app.put("/api/availability", requireApiAuth, (req, res) => {
+
+    // Retrieve the updated availability information.
+    const { days, startTime, endTime, notes = "" } = req.body || {};
+
+    // Validate the updated information.
+    const validationError = validateAvailability(
+        days, startTime, endTime, notes
+    );
+
+    if (validationError) {
+        return res.status(400).json({
+            message: validationError
+        });
+    }
+
+    try {
+        // Read existing availability requests.
+        const requests = JSON.parse(
+            fs.readFileSync(AVAILABILITY_FILE, "utf8")
+        );
+
+        // Find the authenticated student's request.
+        const availability = requests.find(
+            item => item.email === req.session.user.email
+        );
+
+        // Reject the request if no existing record is found.
+        if (!availability) {
+            return res.status(404).json({
+                message: "No availability request found."
+            });
+        }
+
+        // Read existing class enrollments.
+        const enrollments = JSON.parse(
+            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
+        );
+
+        // Prevent updates when conflicting student records exist.
+        if (enrollments.some(
+            item => item.email === req.session.user.email
+        )) {
+            return res.status(409).json({
+                message: "Conflicting enrollment and availability records exist."
+            });
+        }
+
+        // Update the student's availability information.
+        availability.days = days;
+        availability.startTime = startTime;
+        availability.endTime = endTime;
+        availability.notes = notes.trim();
+
+        // Safely save the updated requests.
+        saveJsonFile(AVAILABILITY_FILE, requests);
+
+        // Confirm successful update.
+        res.json({
+            message: "Availability updated successfully!",
+            availability: availability
+        });
+
+    } catch (error) {
+        console.error("Failed to update availability:", error);
+
+        res.status(500).json({
+            message: "Unable to update availability."
+        });
+    }
+});
+
+// Deletes the authenticated student's availability request.
+app.delete("/api/availability", requireApiAuth, (req, res) => {
+
+    try {
+        // Read existing availability requests.
+        const requests = JSON.parse(
+            fs.readFileSync(AVAILABILITY_FILE, "utf8")
+        );
+
+        // Find the index of the authenticated student's request.
+        const requestIndex = requests.findIndex(
+            item => item.email === req.session.user.email
+        );
+
+        // Reject the request if no existing record is found.
+        if (requestIndex === -1) {
+            return res.status(404).json({
+                message: "No availability request found."
+            });
+        }
+
+        // Remove only the authenticated student's request.
+        requests.splice(requestIndex, 1);
+
+        // Safely save the remaining availability requests.
+        saveJsonFile(AVAILABILITY_FILE, requests);
+
+        // Confirm successful withdrawal.
+        res.json({
+            message: "Availability request withdrawn successfully!"
+        });
+
+    } catch (error) {
+        console.error("Failed to delete availability:", error);
+
+        res.status(500).json({
+            message: "Unable to withdraw availability."
         });
     }
 });

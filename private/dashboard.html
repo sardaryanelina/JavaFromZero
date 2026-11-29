@@ -21,26 +21,24 @@
 <body class="d-flex flex-column min-vh-100">
 
     <header>
-        <header>
-            <nav class="navbar" aria-label="Main navigation">
-                <div class="container">
-                    <a class="navbar-brand" href="index.html">Java by Elina</a>
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">Java by Elina</a>
 
-                    <!-- Student account navigation -->
-                    <div class="d-flex align-items-center gap-3">
+                <!-- Student account navigation -->
+                <div class="d-flex align-items-center flex-wrap gap-3">
 
-                        <a class="nav-link" href="#" id="account-link">
-                            <i class="bi bi-person-circle me-2"></i>My account
-                        </a>
+                    <a class="nav-link" href="#" id="account-link">
+                        <i class="bi bi-person-circle me-2" aria-hidden="true"></i>My account
+                    </a>
 
-                        <button type="button" id="logout-btn" class="btn logout-btn">
-                            <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Log out
-                        </button>
+                    <button type="button" id="logout-btn" class="btn logout-btn">
+                        <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Log out
+                    </button>
 
-                    </div>
                 </div>
-            </nav>
-        </header>
+            </div>
+        </nav>
     </header>
 
     <main class="flex-grow-1">
@@ -120,7 +118,7 @@
                 </div>
 
                 <div class="modal-body text-center py-5" id="scheduleContent">
-                    <i class="bi bi-calendar-plus fs-1"></i>
+                    <i class="bi bi-calendar-plus fs-1 schedule-icon" aria-hidden="true"></i>
 
                     <h3 class="fs-5 mt-3">No classes scheduled yet</h3>
 
@@ -129,7 +127,7 @@
                     </p>
 
                     <button type="button" class="btn auth-btn" data-bs-toggle="modal"
-                        data-bs-target="#availableClassesModal">
+                        data-bs-target="#availableClassesModal" disabled>
                         Browse available classes
                     </button>
                 </div>
@@ -155,7 +153,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <p>Choose a class that fits your schedule.</p>
+                    <p id="classSelectionDescription">Choose a class that fits your schedule.</p>
 
                     <!-- Group A -->
                     <div class="border rounded p-3 mb-3">
@@ -206,16 +204,16 @@
                     </div>
 
                     <!-- Request another class time -->
-                    <div class="border rounded p-3">
+                    <div class="border rounded p-3 availability-card">
                         <h3 class="fs-5">Request another class time</h3>
 
-                        <p>
-                            Select the days and times that work for you.
-                            We'll contact you if a suitable class becomes available.
+                        <p id="availabilityDescription">
+                            Neither of these classes fits your schedule? Share your availability,
+                            and we'll contact you if a suitable class becomes available.
                         </p>
 
-                        <button type="button" class="btn auth-btn" data-bs-toggle="collapse"
-                            data-bs-target="#availabilityForm" aria-expanded="false" aria-controls="availabilityForm">
+                        <button type="button" class="btn auth-btn" id="toggleAvailability" data-bs-toggle="collapse"
+                            data-bs-target="#availabilityForm" aria-expanded="false" aria-controls="availabilityForm" disabled>
                             Choose my availability
                         </button>
 
@@ -225,7 +223,7 @@
                                 <!-- Preferred day of the week -->
                                 <fieldset>
                                     <legend class="fs-6 fw-semibold">
-                                        Which days work for you?
+                                        Preferred days
                                     </legend>
 
                                     <div class="row">
@@ -277,24 +275,79 @@
                                     </div>
                                 </fieldset>
 
-                                <!-- Preferred time range -->
-                                <fieldset class="mt-4">
-                                    <legend class="fs-6 fw-semibold">
-                                        Preferred time range
-                                    </legend>
+                                <!-- Preferred time range (12-hour clock) -->
+                                <fieldset class="mt-3">
+                                    <legend class="fs-6 fw-semibold">Preferred time range</legend>
 
                                     <div class="row g-3">
-                                        <div class="col-sm-6">
-                                            <label for="preferredStartTime" class="form-label">From</label>
-                                            <input type="time" class="form-control" id="preferredStartTime"
-                                                name="startTime" required>
+                                        <div class="col-lg-6">
+                                            <fieldset>
+                                                <legend class="fs-6">Available from</legend>
+                                                <div class="d-flex gap-1 availability-time">
+                                                    <select class="form-select form-select-sm" id="startHour" aria-label="Available from: hour" required>
+                                                        <option value="" selected disabled>Hour</option>
+                                                        <option value="1">1</option>
+                                                        <option value="2">2</option>
+                                                        <option value="3">3</option>
+                                                        <option value="4">4</option>
+                                                        <option value="5">5</option>
+                                                        <option value="6">6</option>
+                                                        <option value="7">7</option>
+                                                        <option value="8">8</option>
+                                                        <option value="9">9</option>
+                                                        <option value="10">10</option>
+                                                        <option value="11">11</option>
+                                                        <option value="12">12</option>
+                                                    </select>
+                                                    <select class="form-select form-select-sm" id="startMinute" aria-label="Available from: minute" required>
+                                                        <option value="00">00</option>
+                                                        <option value="15">15</option>
+                                                        <option value="30">30</option>
+                                                        <option value="45">45</option>
+                                                    </select>
+                                                    <select class="form-select form-select-sm" id="startPeriod" aria-label="Available from: AM or PM" required>
+                                                        <option value="" selected disabled>AM/PM</option>
+                                                        <option value="AM">AM</option>
+                                                        <option value="PM">PM</option>
+                                                    </select>
+                                                </div>
+                                            </fieldset>
                                         </div>
 
-                                        <div class="col-sm-6">
-                                            <label for="preferredEndTime" class="form-label">To</label>
-                                            <input type="time" class="form-control" id="preferredEndTime" name="endTime"
-                                                required>
+                                        <div class="col-lg-6">
+                                            <fieldset>
+                                                <legend class="fs-6">Available until</legend>
+                                                <div class="d-flex gap-1 availability-time">
+                                                    <select class="form-select form-select-sm" id="endHour" aria-label="Available until: hour" required>
+                                                        <option value="" selected disabled>Hour</option>
+                                                        <option value="1">1</option>
+                                                        <option value="2">2</option>
+                                                        <option value="3">3</option>
+                                                        <option value="4">4</option>
+                                                        <option value="5">5</option>
+                                                        <option value="6">6</option>
+                                                        <option value="7">7</option>
+                                                        <option value="8">8</option>
+                                                        <option value="9">9</option>
+                                                        <option value="10">10</option>
+                                                        <option value="11">11</option>
+                                                        <option value="12">12</option>
+                                                    </select>
+                                                    <select class="form-select form-select-sm" id="endMinute" aria-label="Available until: minute" required>
+                                                        <option value="00">00</option>
+                                                        <option value="15">15</option>
+                                                        <option value="30">30</option>
+                                                        <option value="45">45</option>
+                                                    </select>
+                                                    <select class="form-select form-select-sm" id="endPeriod" aria-label="Available until: AM or PM" required>
+                                                        <option value="" selected disabled>AM/PM</option>
+                                                        <option value="AM">AM</option>
+                                                        <option value="PM">PM</option>
+                                                    </select>
+                                                </div>
+                                            </fieldset>
                                         </div>
+
                                     </div>
 
                                     <p class="form-text mt-2">All times in Montreal time (ET).</p>
@@ -306,17 +359,31 @@
                                         Additional information (optional)
                                     </label>
 
-                                    <textarea class="form-control" id="availabilityNotes" name="notes" rows="3"
+                                    <textarea class="form-control" id="availabilityNotes" name="notes" rows="3" maxlength="500"
                                         placeholder="For example, I prefer weekend classes."></textarea>
                                 </div>
 
-                                <!-- Submit button -->
-                                <button type="submit" class="btn auth-btn mt-4" disabled>
-                                    Submit availability request
-                                </button>
+                                <!-- Availability request actions -->
+                                <div class="d-grid gap-2 mt-3">
+
+                                    <button type="submit" class="btn auth-btn" id="submitAvailability" disabled>
+                                        Submit availability
+                                    </button>
+
+                                    <button type="button" class="btn btn-outline-danger d-none"
+                                        id="withdrawAvailability" disabled>
+                                        Withdraw request
+                                    </button>
+
+                                </div>
+
+                                <p class="form-text mt-2 mb-0">
+                                    Submitting availability does not confirm a class enrollment.
+                                </p>
 
                             </form>
                         </div>
+                        <p id="availabilityStatus" class="small mt-2 mb-0" role="status"></p>
 
                     </div>
                 </div>
