@@ -27,6 +27,32 @@ const PORT = 3000;
 const DATA_DIR = path.join(__dirname, "data");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 
+// Stores student class selections.
+const ENROLLMENTS_FILE = path.join(DATA_DIR, "enrollments.json");
+
+// Stores student requests for alternative class times.
+const AVAILABILITY_FILE = path.join(DATA_DIR, "availability.json");
+
+// Defines the available Java course groups.
+const CLASSES = [
+    {
+        id: "group-a",
+        name: "Java for Beginners",
+        group: "Group A",
+        days: "Monday & Wednesday",
+        time: "6:00–7:30 PM",
+        startDate: "2027-01-11"
+    },
+    {
+        id: "group-b",
+        name: "Java for Beginners",
+        group: "Group B",
+        days: "Tuesday & Thursday",
+        time: "10:00–11:30 AM",
+        startDate: "2027-01-12"
+    }
+];
+
 // Create the data directory if it does not exist.
 if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR);
@@ -35,6 +61,16 @@ if (!fs.existsSync(DATA_DIR)) {
 // Initialize an empty user list if the file does not exist.
 if (!fs.existsSync(USERS_FILE)) {
     fs.writeFileSync(USERS_FILE, "[]");
+}
+
+// Initialize an empty enrollment list if the file does not exist.
+if (!fs.existsSync(ENROLLMENTS_FILE)) {
+    fs.writeFileSync(ENROLLMENTS_FILE, "[]");
+}
+
+// Initialize an empty availability request list if the file does not exist.
+if (!fs.existsSync(AVAILABILITY_FILE)) {
+    fs.writeFileSync(AVAILABILITY_FILE, "[]");
 }
 
 // Allows Express to read JSON data sent in HTTP requests.
@@ -60,6 +96,20 @@ function requireAuth(req, res, next) {
     }
 
     // Allow authenticated students to continue to the requested route.
+    next();
+}
+
+// Protects API endpoints that require an authenticated student.
+function requireApiAuth(req, res, next) {
+
+    // Reject requests without an authenticated session.
+    if (!req.session.user) {
+        return res.status(401).json({
+            message: "Authentication required."
+        });
+    }
+
+    // Allow authenticated requests to continue.
     next();
 }
 
@@ -310,6 +360,210 @@ app.post("/api/login", (req, res) => {
         });
     });
 
+});
+
+// Retrieves the authenticated student's class enrollment.
+app.get("/api/enrollment", requireApiAuth, (req, res) => {
+
+    // Prevent caching of private student information.
+    res.set("Cache-Control", "no-store");
+
+    try {
+        // Read existing enrollments.
+        const enrollments = JSON.parse(
+            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
+        );
+
+        // Find the enrollment belonging to the authenticated student.
+        const enrollment = enrollments.find(
+            item => item.email === req.session.user.email
+        );
+
+        // Return the student's enrollment or null if none exists.
+        res.json({ enrollment: enrollment || null });
+
+    } catch (error) {
+        console.error("Failed to retrieve enrollment:", error);
+
+        res.status(500).json({
+            message: "Unable to retrieve enrollment."
+        });
+    }
+});
+
+// Creates a class enrollment for the authenticated student.
+app.post("/api/enrollment", requireApiAuth, (req, res) => {
+
+    // Retrieve the selected class ID.
+    const { classId } = req.body || {};
+
+    // Verify that the selected class exists.
+    const selectedClass = CLASSES.find(
+        item => item.id === classId
+    );
+
+    if (!selectedClass) {
+        return res.status(400).json({
+            message: "Invalid class selection."
+        });
+    }
+
+    try {
+        // Read existing enrollments.
+        const enrollments = JSON.parse(
+            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
+        );
+
+        // Identify the student using the authenticated session.
+        const email = req.session.user.email;
+
+        // Prevent multiple enrollments for the same student.
+        const existingEnrollment = enrollments.find(
+            item => item.email === email
+        );
+
+        if (existingEnrollment) {
+            return res.status(409).json({
+                message: "You already have a class enrollment."
+            });
+        }
+
+        // Create the student's enrollment record.
+        const enrollment = {
+            email: email,
+            classId: selectedClass.id
+        };
+
+        // Add and save the enrollment.
+        enrollments.push(enrollment);
+
+        fs.writeFileSync(
+            ENROLLMENTS_FILE,
+            JSON.stringify(enrollments, null, 2)
+        );
+
+        // Confirm successful enrollment creation.
+        res.status(201).json({
+            message: "Class selected successfully!",
+            enrollment: enrollment
+        });
+
+    } catch (error) {
+        console.error("Failed to create enrollment:", error);
+
+        res.status(500).json({
+            message: "Unable to select class."
+        });
+    }
+});
+
+// Updates the authenticated student's class enrollment.
+app.put("/api/enrollment", requireApiAuth, (req, res) => {
+
+    // Retrieve the newly selected class ID.
+    const { classId } = req.body || {};
+
+    // Verify that the selected class exists.
+    const selectedClass = CLASSES.find(
+        item => item.id === classId
+    );
+
+    if (!selectedClass) {
+        return res.status(400).json({
+            message: "Invalid class selection."
+        });
+    }
+
+    try {
+        // Read existing enrollments.
+        const enrollments = JSON.parse(
+            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
+        );
+
+        // Identify the student using the authenticated session.
+        const email = req.session.user.email;
+
+        // Find the enrollment belonging to the authenticated student.
+        const enrollment = enrollments.find(
+            item => item.email === email
+        );
+
+        // Reject the request if the student has no existing enrollment.
+        if (!enrollment) {
+            return res.status(404).json({
+                message: "No existing enrollment found."
+            });
+        }
+
+        // Update the student's class selection.
+        enrollment.classId = selectedClass.id;
+
+        // Save the updated enrollments.
+        fs.writeFileSync(
+            ENROLLMENTS_FILE,
+            JSON.stringify(enrollments, null, 2)
+        );
+
+        // Confirm successful enrollment update.
+        res.json({
+            message: "Class selection updated successfully!",
+            enrollment: enrollment
+        });
+
+    } catch (error) {
+        console.error("Failed to update enrollment:", error);
+
+        res.status(500).json({
+            message: "Unable to update class selection."
+        });
+    }
+});
+
+// Cancels the authenticated student's class enrollment.
+app.delete("/api/enrollment", requireApiAuth, (req, res) => {
+
+    try {
+        // Read existing enrollments.
+        const enrollments = JSON.parse(
+            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
+        );
+
+        // Identify the student using the authenticated session.
+        const email = req.session.user.email;
+
+        // Find the index of the student's enrollment.
+        const enrollmentIndex = enrollments.findIndex(
+            item => item.email === email
+        );
+
+        // Reject the request if no enrollment exists.
+        if (enrollmentIndex === -1) {
+            return res.status(404).json({
+                message: "No existing enrollment found."
+            });
+        }
+
+        // Remove only the authenticated student's enrollment.
+        enrollments.splice(enrollmentIndex, 1);
+
+        // Save the remaining enrollments.
+        fs.writeFileSync(
+            ENROLLMENTS_FILE,
+            JSON.stringify(enrollments, null, 2)
+        );
+
+        // Confirm successful enrollment cancellation.
+        res.json({
+            message: "Class enrollment cancelled successfully!"
+        });
+
+    } catch (error) {
+        console.error("Failed to cancel enrollment:", error);
+
+        res.status(500).json({
+            message: "Unable to cancel enrollment."
+        });
+    }
 });
 
 // app.listen() starts the server. The arrow function () => { ... } runs when the server starts listening.
