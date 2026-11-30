@@ -23,11 +23,14 @@ const { rateLimit } = require("express-rate-limit");
 // Hashes and verifies user passwords securely.
 const bcrypt = require("bcrypt");
 
-// Provides file system operations for reading and writing student data.
-const fs = require("fs");
-
 // Constructs file and directory paths across operating systems.
 const path = require("path");
+
+// Loads helpers for private, persistent JSON storage.
+const {
+    readJsonFile, saveJsonFile, resolveDataDirectory,
+    initializeStorage, validateSelections
+} = require("./storage");
 
 // This creates an Express application that will handle requests from the browser.
 const app = express();
@@ -81,16 +84,9 @@ const sessionCookieOptions = {
     path: "/"
 };
 
-// Store student records outside the public directory
-// to prevent direct access through the browser.
-const DATA_DIR = path.join(__dirname, "data");
-const USERS_FILE = path.join(DATA_DIR, "users.json");
-
-// Stores student class selections.
-const ENROLLMENTS_FILE = path.join(DATA_DIR, "enrollments.json");
-
-// Stores student requests for alternative class times.
-const AVAILABILITY_FILE = path.join(DATA_DIR, "availability.json");
+// Use a configurable private directory, separate from production deployments.
+const DATA_DIR = resolveDataDirectory(__dirname, process.env.DATA_DIR, isProduction);
+const { usersFile: USERS_FILE, selectionsFile: SELECTIONS_FILE } = initializeStorage(DATA_DIR);
 
 // Defines the available Java course groups.
 const CLASSES = [
@@ -122,26 +118,6 @@ const VALID_DAYS = [
     "Saturday",
     "Sunday"
 ];
-
-// Create the data directory if it does not exist.
-if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR);
-}
-
-// Initialize an empty user list if the file does not exist.
-if (!fs.existsSync(USERS_FILE)) {
-    fs.writeFileSync(USERS_FILE, "[]");
-}
-
-// Initialize an empty enrollment list if the file does not exist.
-if (!fs.existsSync(ENROLLMENTS_FILE)) {
-    fs.writeFileSync(ENROLLMENTS_FILE, "[]");
-}
-
-// Initialize an empty availability request list if the file does not exist.
-if (!fs.existsSync(AVAILABILITY_FILE)) {
-    fs.writeFileSync(AVAILABILITY_FILE, "[]");
-}
 
 // Configure HTTP security headers while allowing existing Bootstrap assets.
 // Inline styles are allowed for Bootstrap components, but inline scripts are not.
@@ -296,49 +272,14 @@ function validateAvailability(days, startTime, endTime, notes) {
     return null;
 }
 
-// Safely saves JSON data by replacing the original file
-// only after the temporary file has been written successfully.
-function saveJsonFile(filePath, data) {
-
-    const tempPath = filePath + ".tmp";
-
-    fs.writeFileSync(
-        tempPath,
-        JSON.stringify(data, null, 2)
-    );
-
-    fs.renameSync(tempPath, filePath);
+// Read both types of class selections from the same JSON document.
+function readSelections() {
+    return validateSelections(readJsonFile(SELECTIONS_FILE));
 }
 
-// Saves a new student selection and removes the previous one.
-// Restores the destination records if the second save fails.
-function saveTransition(
-    destinationFile,
-    destinationRecords,
-    sourceFile,
-    sourceRecords
-) {
-
-    // Preserve the original destination records for rollback.
-    const originalRecords = JSON.parse(
-        fs.readFileSync(destinationFile, "utf8")
-    );
-
-    // Save the student's new selection first.
-    saveJsonFile(destinationFile, destinationRecords);
-
-    try {
-
-        // Remove the student's previous selection.
-        saveJsonFile(sourceFile, sourceRecords);
-
-    } catch (error) {
-
-        // Restore the original destination records if removal fails.
-        saveJsonFile(destinationFile, originalRecords);
-
-        throw error;
-    }
+// Save both types together so a transition needs only one file replacement.
+function saveSelections(selections) {
+    saveJsonFile(SELECTIONS_FILE, validateSelections(selections));
 }
 
 // Serves the private dashboard only to authenticated students.
@@ -447,7 +388,7 @@ app.post("/api/register", (req, res) => {
 
     try {
         // Read and parse existing student accounts.
-        users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+        users = readJsonFile(USERS_FILE);
     } catch (error) {
         // Log the error on the server and return a safe response.
         console.error("Failed to read student records:", error);
@@ -485,7 +426,7 @@ app.post("/api/register", (req, res) => {
         users.push(newUser);
 
         // Save the updated student accounts to the JSON file.
-        fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+        saveJsonFile(USERS_FILE, users);
 
     } catch (error) {
         // Log the server-side error and return a safe response.
@@ -526,7 +467,7 @@ app.post("/api/login", (req, res) => {
 
     try {
         // Read and parse existing student accounts.
-        users = JSON.parse(fs.readFileSync(USERS_FILE, "utf8"));
+        users = readJsonFile(USERS_FILE);
     } catch (error) {
         // Log the error on the server and return a safe response.
         console.error("Failed to read student records:", error);
@@ -602,10 +543,9 @@ app.get("/api/enrollment", requireApiAuth, (req, res) => {
     res.set("Cache-Control", "no-store");
 
     try {
-        // Read existing enrollments.
-        const enrollments = JSON.parse(
-            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const enrollments = selections.enrollments;
 
         // Find the enrollment belonging to the authenticated student.
         const enrollment = enrollments.find(
@@ -642,10 +582,9 @@ app.post("/api/enrollment", requireApiAuth, (req, res) => {
     }
 
     try {
-        // Read existing enrollments.
-        const enrollments = JSON.parse(
-            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const enrollments = selections.enrollments;
 
         // Identify the student using the authenticated session.
         const email = req.session.user.email;
@@ -661,10 +600,8 @@ app.post("/api/enrollment", requireApiAuth, (req, res) => {
             });
         }
 
-        // Read existing availability requests.
-        const requests = JSON.parse(
-            fs.readFileSync(AVAILABILITY_FILE, "utf8")
-        );
+        // Read existing availability requests from the same document.
+        const requests = selections.availability;
 
         // Check whether the student has an active availability request.
         const existingRequest = requests.find(
@@ -695,19 +632,13 @@ app.post("/api/enrollment", requireApiAuth, (req, res) => {
                 item => item.email !== email
             );
 
-            // Save the enrollment and withdraw the previous request.
-            saveTransition(
-                ENROLLMENTS_FILE,
-                enrollments,
-                AVAILABILITY_FILE,
-                remainingRequests
-            );
+            // Withdraw the previous request in the same document.
+            selections.availability = remainingRequests;
 
-        } else {
-
-            // Save a regular enrollment when no transition is needed.
-            saveJsonFile(ENROLLMENTS_FILE, enrollments);
         }
+
+        // Save the complete selection state in one file replacement.
+        saveSelections(selections);
 
         // Confirm successful enrollment creation.
         res.status(201).json({
@@ -742,10 +673,9 @@ app.put("/api/enrollment", requireApiAuth, (req, res) => {
     }
 
     try {
-        // Read existing enrollments.
-        const enrollments = JSON.parse(
-            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const enrollments = selections.enrollments;
 
         // Identify the student using the authenticated session.
         const email = req.session.user.email;
@@ -762,10 +692,8 @@ app.put("/api/enrollment", requireApiAuth, (req, res) => {
             });
         }
 
-        // Read existing availability requests.
-        const requests = JSON.parse(
-            fs.readFileSync(AVAILABILITY_FILE, "utf8")
-        );
+        // Read existing availability requests from the same document.
+        const requests = selections.availability;
 
         // Prevent updates when conflicting student records exist.
         if (requests.some(item => item.email === email)) {
@@ -778,7 +706,7 @@ app.put("/api/enrollment", requireApiAuth, (req, res) => {
         enrollment.classId = selectedClass.id;
 
         // Safely save the updated enrollments.
-        saveJsonFile(ENROLLMENTS_FILE, enrollments);
+        saveSelections(selections);
 
         // Confirm successful enrollment update.
         res.json({
@@ -799,10 +727,9 @@ app.put("/api/enrollment", requireApiAuth, (req, res) => {
 app.delete("/api/enrollment", requireApiAuth, (req, res) => {
 
     try {
-        // Read existing enrollments.
-        const enrollments = JSON.parse(
-            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const enrollments = selections.enrollments;
 
         // Identify the student using the authenticated session.
         const email = req.session.user.email;
@@ -823,7 +750,7 @@ app.delete("/api/enrollment", requireApiAuth, (req, res) => {
         enrollments.splice(enrollmentIndex, 1);
 
         // Safely save the remaining enrollments.
-        saveJsonFile(ENROLLMENTS_FILE, enrollments);
+        saveSelections(selections);
 
         // Confirm successful enrollment cancellation.
         res.json({
@@ -846,10 +773,9 @@ app.get("/api/availability", requireApiAuth, (req, res) => {
     res.set("Cache-Control", "no-store");
 
     try {
-        // Read existing availability requests.
-        const requests = JSON.parse(
-            fs.readFileSync(AVAILABILITY_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const requests = selections.availability;
 
         // Find the authenticated student's request.
         const availability = requests.find(
@@ -892,10 +818,9 @@ app.post("/api/availability", requireApiAuth, (req, res) => {
     }
 
     try {
-        // Read existing availability requests.
-        const requests = JSON.parse(
-            fs.readFileSync(AVAILABILITY_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const requests = selections.availability;
 
         // Identify the authenticated student.
         const email = req.session.user.email;
@@ -911,10 +836,8 @@ app.post("/api/availability", requireApiAuth, (req, res) => {
             });
         }
 
-        // Read existing class enrollments.
-        const enrollments = JSON.parse(
-            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
-        );
+        // Read existing class enrollments from the same document.
+        const enrollments = selections.enrollments;
 
         // Check whether the student is currently enrolled.
         const existingEnrollment = enrollments.find(
@@ -948,19 +871,13 @@ app.post("/api/availability", requireApiAuth, (req, res) => {
                 item => item.email !== email
             );
 
-            // Save availability and cancel the previous enrollment.
-            saveTransition(
-                AVAILABILITY_FILE,
-                requests,
-                ENROLLMENTS_FILE,
-                remainingEnrollments
-            );
+            // Cancel the previous enrollment in the same document.
+            selections.enrollments = remainingEnrollments;
 
-        } else {
-
-            // Save a regular availability request.
-            saveJsonFile(AVAILABILITY_FILE, requests);
         }
+
+        // Save the complete selection state in one file replacement.
+        saveSelections(selections);
 
         // Confirm successful submission.
         res.status(201).json({
@@ -995,10 +912,9 @@ app.put("/api/availability", requireApiAuth, (req, res) => {
     }
 
     try {
-        // Read existing availability requests.
-        const requests = JSON.parse(
-            fs.readFileSync(AVAILABILITY_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const requests = selections.availability;
 
         // Find the authenticated student's request.
         const availability = requests.find(
@@ -1012,10 +928,8 @@ app.put("/api/availability", requireApiAuth, (req, res) => {
             });
         }
 
-        // Read existing class enrollments.
-        const enrollments = JSON.parse(
-            fs.readFileSync(ENROLLMENTS_FILE, "utf8")
-        );
+        // Read existing class enrollments from the same document.
+        const enrollments = selections.enrollments;
 
         // Prevent updates when conflicting student records exist.
         if (enrollments.some(
@@ -1033,7 +947,7 @@ app.put("/api/availability", requireApiAuth, (req, res) => {
         availability.notes = notes.trim();
 
         // Safely save the updated requests.
-        saveJsonFile(AVAILABILITY_FILE, requests);
+        saveSelections(selections);
 
         // Confirm successful update.
         res.json({
@@ -1054,10 +968,9 @@ app.put("/api/availability", requireApiAuth, (req, res) => {
 app.delete("/api/availability", requireApiAuth, (req, res) => {
 
     try {
-        // Read existing availability requests.
-        const requests = JSON.parse(
-            fs.readFileSync(AVAILABILITY_FILE, "utf8")
-        );
+        // Read the current class selections from persistent storage.
+        const selections = readSelections();
+        const requests = selections.availability;
 
         // Find the index of the authenticated student's request.
         const requestIndex = requests.findIndex(
@@ -1075,7 +988,7 @@ app.delete("/api/availability", requireApiAuth, (req, res) => {
         requests.splice(requestIndex, 1);
 
         // Safely save the remaining availability requests.
-        saveJsonFile(AVAILABILITY_FILE, requests);
+        saveSelections(selections);
 
         // Confirm successful withdrawal.
         res.json({
