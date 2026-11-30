@@ -28,6 +28,63 @@ body {
     color: #8B5E3C;
 }
 
+/* Public navigation layout */
+.public-navbar .navbar-nav {
+    gap: 0.75rem;
+}
+
+.public-navbar .nav-link {
+    margin-left: 0;
+}
+
+/* Navigation registration button */
+.public-navbar .navbar-nav .nav-register {
+    background-color: #8B5E3C;
+    color: #FFFFFF;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    text-align: center;
+}
+
+/* Registration button hover and keyboard focus */
+.public-navbar .navbar-nav .nav-register:hover,
+.public-navbar .navbar-nav .nav-register:focus-visible {
+    background-color: #70482E;
+    color: #FFFFFF;
+}
+
+/* Public navigation keyboard focus */
+.public-navbar a:focus-visible {
+    outline: 2px solid #292724;
+    outline-offset: 3px;
+}
+
+/* Keep the full navigation compact on medium screens. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .public-navbar .navbar-nav {
+        gap: 0.25rem;
+    }
+
+    .public-navbar .navbar-nav .nav-link:not(.nav-register) {
+        padding-right: 0.35rem;
+        padding-left: 0.35rem;
+    }
+}
+
+/* Responsive public navigation: keep Register compact in the mobile menu. */
+@media (max-width: 767.98px) {
+    .public-navbar .navbar-nav {
+        gap: 0.5rem;
+        padding-top: 1rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .public-navbar .navbar-nav .nav-register {
+        display: inline-block;
+        width: auto;
+    }
+}
+
 /* Dashboard logout button */
 .logout-btn {
     color: #8B5E3C;
@@ -187,7 +244,7 @@ body {
 
 /* About section */
 .about img {
-    max-width: 400px;
+    max-width: min(100%, 400px);
 }
 
 /* Footer */
@@ -380,4 +437,211 @@ body {
 .availability-time .form-select:focus {
     border-color: #8B5E3C;
     box-shadow: 0 0 0 0.2rem rgba(139, 94, 60, 0.15);
+}
+
+/* Student testimonials */
+.testimonials-section {
+    padding: 4rem 0;
+}
+
+.testimonials-intro {
+    margin-bottom: 2rem;
+}
+
+.testimonials-intro h2 {
+    color: #292724;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+}
+
+.testimonials-intro > p:not(.section-eyebrow),
+.testimonials-note {
+    color: #514B45;
+}
+
+.testimonial-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+    padding: 1.5rem;
+    background-color: #FFFCF7;
+    border: 1px solid #E5DED3;
+    border-radius: 6px;
+}
+
+.testimonial-quote {
+    color: #8B5E3C;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 1.25rem;
+}
+
+.testimonial-card blockquote {
+    color: #514B45;
+    line-height: 1.65;
+    margin: 0 0 1.25rem;
+}
+
+.testimonial-card blockquote p {
+    margin: 0;
+}
+
+/* Align the read-more controls and student details across cards. */
+.testimonial-read {
+    align-self: flex-start;
+    margin-top: auto;
+    margin-bottom: 1rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: transparent;
+    color: #8B5E3C;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.testimonial-read:hover {
+    color: #70482E;
+}
+
+.testimonial-card figcaption {
+    border-top: 1px solid #E5DED3;
+    padding-top: 1rem;
+    min-height: 5rem;
+}
+
+.testimonial-name,
+.testimonial-role {
+    display: block;
+}
+
+.testimonial-name {
+    color: #292724;
+    font-weight: 600;
+}
+
+.testimonial-role {
+    color: #8B5E3C;
+    font-size: 0.9rem;
+}
+
+.testimonials-note {
+    margin: 1.5rem 0 0;
+    font-size: 0.9rem;
+}
+
+/* Full testimonial dialogs */
+.testimonial-modal .modal-content {
+    background-color: #FFFCF7;
+    border-color: #E5DED3;
+}
+
+.testimonial-modal .modal-header,
+.testimonial-modal .modal-footer {
+    border-color: #E5DED3;
+}
+
+.testimonial-modal .modal-title {
+    color: #292724;
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.testimonial-modal blockquote {
+    color: #514B45;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.testimonial-modal blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.testimonial-close {
+    color: #FFFFFF;
+    background-color: #8B5E3C;
+    border-color: #8B5E3C;
+}
+
+.testimonial-close:hover,
+.testimonial-close:focus-visible {
+    color: #FFFFFF;
+    background-color: #70482E;
+    border-color: #70482E;
+}
+
+/* Floating back-to-top button */
+.back-to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1030;
+    width: 3.25rem;
+    height: 3.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0;
+    color: #FFFFFF;
+    background-color: #8B5E3C;
+    border: 1px solid #8B5E3C;
+    border-radius: 50%;
+    box-shadow: 0 3px 10px rgba(41, 39, 36, 0.12);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.back-to-top[hidden] {
+    display: none;
+}
+
+.back-to-top span:first-child {
+    font-size: 1.35rem;
+}
+
+.back-to-top:hover {
+    background-color: #70482E;
+    border-color: #70482E;
+}
+
+.testimonial-read:focus-visible,
+.testimonial-close:focus-visible,
+.back-to-top:focus-visible {
+    outline: 2px solid #292724;
+    outline-offset: 3px;
+}
+
+/* Keep the floating button from covering the footer text on small screens. */
+@media (max-width: 767px) {
+    .testimonials-section {
+        padding: 3rem 0;
+    }
+
+    .testimonials-intro h2 {
+        font-size: 1.9rem;
+    }
+
+    .back-to-top {
+        right: 0.75rem;
+        bottom: 0.75rem;
+    }
+
+    body:has(.back-to-top) .site-footer {
+        padding-right: 4rem;
+    }
+}
+
+/* Respect the visitor's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    html:has(.back-to-top) {
+        scroll-behavior: auto;
+    }
 }

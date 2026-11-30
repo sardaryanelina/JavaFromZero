@@ -20,8 +20,8 @@
 
 <body>
 
-    <header>
-        <nav class="navbar navbar-expand-md" aria-label="Main navigation">
+    <header id="page-top" tabindex="-1">
+        <nav class="navbar navbar-expand-md public-navbar" aria-label="Main navigation">
             <div class="container">
                 <a class="navbar-brand" href="index.html">Java by Elina</a>
 
@@ -31,15 +31,21 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="navbarMenu">
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav ms-auto align-items-md-center">
                         <li class="nav-item">
-                            <a class="nav-link" href="index.html#course">The Course</a>
+                            <a class="nav-link" href="index.html#course">Course</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="index.html#about">About</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" href="index.html#testimonials">Testimonials</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="login.html">Log in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-register" href="register.html">Register</a>
                         </li>
                     </ul>
                 </div>
@@ -200,6 +206,73 @@
             </div>
         </section>
 
+        <!-- Student testimonials -->
+        <section class="testimonials-section" id="testimonials" aria-labelledby="testimonials-title">
+            <div class="container">
+                <div class="text-center testimonials-intro">
+                    <p class="section-eyebrow">Student experiences</p>
+                    <h2 id="testimonials-title">Different backgrounds. One beginning.</h2>
+                    <p>Every programming journey is different. Hear from some of our first students.</p>
+                </div>
+
+                <div class="row g-3 justify-content-center">
+                    <div class="col-md-6 col-lg-4">
+                        <figure class="testimonial-card">
+                            <span class="testimonial-quote" aria-hidden="true">“</span>
+                            <blockquote>
+                                <p>Miss Elina’s patience and explanations made me clearly understand the topic and have a great time learning. Every document and presentation was very organized and easy to reach.</p>
+                            </blockquote>
+                            <button type="button" class="testimonial-read" data-bs-toggle="modal"
+                                data-bs-target="#sarkisTestimonial" aria-label="Read full testimonial by Sarkis Tsovikian">
+                                Read full testimonial <span aria-hidden="true">&rarr;</span>
+                            </button>
+                            <figcaption>
+                                <span class="testimonial-name">Sarkis Tsovikian</span>
+                                <span class="testimonial-role">High school student</span>
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <figure class="testimonial-card">
+                            <span class="testimonial-quote" aria-hidden="true">“</span>
+                            <blockquote>
+                                <p>Her patience and support have been enormous and have shown me that anybody could learn to code! Thank you so much Elina for your professionalism and vast knowledge!</p>
+                            </blockquote>
+                            <button type="button" class="testimonial-read" data-bs-toggle="modal"
+                                data-bs-target="#nayiriTestimonial" aria-label="Read full testimonial by Nayiri Tankarian">
+                                Read full testimonial <span aria-hidden="true">&rarr;</span>
+                            </button>
+                            <figcaption>
+                                <span class="testimonial-name">Nayiri Tankarian</span>
+                                <span class="testimonial-role">Music teacher</span>
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <figure class="testimonial-card">
+                            <span class="testimonial-quote" aria-hidden="true">“</span>
+                            <blockquote>
+                                <p>She creates a supportive and comfortable learning environment where students feel confident asking questions and participating. Her dedication and genuine care for her students’ progress make a big difference.</p>
+                            </blockquote>
+                            <button type="button" class="testimonial-read" data-bs-toggle="modal"
+                                data-bs-target="#annaTestimonial" aria-label="Read full testimonial by Anna">
+                                Read full testimonial <span aria-hidden="true">&rarr;</span>
+                            </button>
+                            <figcaption>
+                                <span class="testimonial-name">Anna</span>
+                                <span class="testimonial-role">Entrepreneur</span>
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                </div>
+
+                <p class="testimonials-note text-center">Feedback from participants of our first Introduction to Java &amp; OOP course.</p>
+            </div>
+        </section>
+
     </main>
 
     <footer class="site-footer">
@@ -208,9 +281,92 @@
         </div>
     </footer>
 
+    <!-- Full testimonial from Sarkis Tsovikian -->
+    <div class="modal fade testimonial-modal" id="sarkisTestimonial" tabindex="-1"
+        aria-labelledby="sarkisTestimonialTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="sarkisTestimonialTitle">Sarkis Tsovikian</h2>
+                        <p class="testimonial-role mb-0">High school student</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <blockquote>
+                        <p>I really enjoyed being apart of Miss Elina’s class. During this course, I was able to learn at a great pace, since she always made sure we understood everything. Miss Elina’s patience and explanations made me clearly understand the topic and have a great time learning. Every document and presentation was very organized and easy to reach. I would definitely recommend this course to anyone who wants to learn this language.</p>
+                    </blockquote>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn testimonial-close" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full testimonial from Nayiri Tankarian -->
+    <div class="modal fade testimonial-modal" id="nayiriTestimonial" tabindex="-1"
+        aria-labelledby="nayiriTestimonialTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="nayiriTestimonialTitle">Nayiri Tankarian</h2>
+                        <p class="testimonial-role mb-0">Music teacher</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <blockquote>
+                        <p>Elina's Java Classes have taught me how Java works. Her patience and support have been enormous and have shown me that anybody could learn to code! Thank you so much Elina for your professionalism and vast knowledge!</p>
+                    </blockquote>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn testimonial-close" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full testimonial from Anna -->
+    <div class="modal fade testimonial-modal" id="annaTestimonial" tabindex="-1"
+        aria-labelledby="annaTestimonialTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="annaTestimonialTitle">Anna</h2>
+                        <p class="testimonial-role mb-0">Entrepreneur</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <blockquote>
+                        <p>I had a wonderful experience learning “online course - introduction to Java &amp; OOP”with Elina .<br>She is not only highly knowledgeable, but also incredibly professional and well-mannered in every interaction. Her teaching style is clear, structured, and very easy to follow, even for beginners.</p>
+                        <p>What truly stands out is how attentive she is to each student. She takes the time to make sure everyone understands the material before moving forward, patiently answering questions and offering additional explanations whenever needed.</p>
+                        <p>She creates a supportive and comfortable learning environment where students feel confident asking questions and participating. Her dedication and genuine care for her students’ progress make a big difference.</p>
+                        <p>I highly recommend her to anyone looking to learn Java online in a thorough, engaging, and encouraging way.</p>
+                    </blockquote>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn testimonial-close" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to top button (shown after scrolling) -->
+    <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top" hidden>
+        <span aria-hidden="true">&uarr;</span>
+        <span>Top</span>
+    </button>
+
     <!-- Bootstrap 5 JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
     </script>
+    <!-- Landing page JavaScript -->
+    <script src="js/home.js"></script>
 </body>
 
 </html>
