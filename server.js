@@ -1,12 +1,6 @@
-// Loads local environment variables if a .env file exists.
-// Hosting platforms can provide environment variables directly.
-try {
-    process.loadEnvFile();
-} catch (error) {
-    if (error.code !== "ENOENT") {
-        throw error;
-    }
-}
+// Loads local settings or private production configuration before other modules.
+const { loadConfiguration } = require("./config");
+loadConfiguration(__dirname);
 
 // Loads Express for handling HTTP requests and responses.
 const express = require("express");
@@ -172,7 +166,7 @@ app.use("/api", (req, res, next) => {
 });
 
 // Limit repeated login and registration requests from the same IP address.
-// These limits count all attempts and use an in-memory store for local testing.
+// These limits count all attempts. The in-memory counters reset on restart.
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 20,
@@ -1034,7 +1028,7 @@ app.use((error, req, res, next) => {
         return res.status(413).json({ message: "Request body is too large." });
     }
 
-    console.error("Unexpected server error:", error);
+    console.error("Unexpected server error:", error.code || error.name);
     res.status(500).json({ message: "Unable to process the request." });
 });
 
