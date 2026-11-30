@@ -32,6 +32,9 @@ const {
     initializeStorage, validateSelections
 } = require("./storage");
 
+// Loads persistent server-side session storage.
+const { JsonSessionStore, SESSION_MAX_AGE } = require("./session-store");
+
 // This creates an Express application that will handle requests from the browser.
 const app = express();
 
@@ -194,14 +197,27 @@ app.post("/api/register", registrationLimiter);
 app.use(express.json({ limit: "16kb" }));
 
 // Configures server-side session management.
-// A persistent session store will be added during the storage phase.
+// Store sessions in the same private directory as student records.
+const sessionStore = new JsonSessionStore(DATA_DIR);
+
+// Periodically remove expired sessions without keeping the process alive.
+const sessionCleanup = setInterval(() => {
+    try {
+        sessionStore.pruneExpired();
+    } catch (error) {
+        console.error("Session cleanup failed:", error.code || error.name);
+    }
+}, 15 * 60 * 1000);
+sessionCleanup.unref();
+
 app.use(session({
+    store: sessionStore,
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
         ...sessionCookieOptions,
-        maxAge: 8 * 60 * 60 * 1000
+        maxAge: SESSION_MAX_AGE
     }
 }));
 
