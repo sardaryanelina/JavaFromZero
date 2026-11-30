@@ -1,11 +1,24 @@
-// Loads environment variables from the .env file.
-process.loadEnvFile();
+// Loads local environment variables if a .env file exists.
+// Hosting platforms can provide environment variables directly.
+try {
+    process.loadEnvFile();
+} catch (error) {
+    if (error.code !== "ENOENT") {
+        throw error;
+    }
+}
 
 // Loads Express for handling HTTP requests and responses.
 const express = require("express");
 
 // Provides server-side session management for student authentication.
 const session = require("express-session");
+
+// Adds security-related HTTP response headers.
+const helmet = require("helmet");
+
+// Limits repeated authentication requests.
+const { rateLimit } = require("express-rate-limit");
 
 // Hashes and verifies user passwords securely.
 const bcrypt = require("bcrypt");
@@ -19,8 +32,54 @@ const path = require("path");
 // This creates an Express application that will handle requests from the browser.
 const app = express();
 
-// Port on which the Express server listens.
-const PORT = 3000;
+// Reads the server port and environment from the configuration.
+const PORT = Number(process.env.PORT || 3000);
+const isProduction = process.env.NODE_ENV === "production";
+
+// Require a strong session secret and a valid server port.
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+    throw new Error("SESSION_SECRET must contain at least 32 characters.");
+}
+
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+    throw new Error("Invalid server port.");
+}
+
+// Only trust one reverse proxy when explicitly configured by the host.
+if (process.env.TRUST_PROXY === "1") {
+    app.set("trust proxy", 1);
+}
+
+// Allow requests from the application's own origin only.
+const allowedOrigins = new Set();
+
+if (!isProduction) {
+    allowedOrigins.add(`http://localhost:${PORT}`);
+    allowedOrigins.add(`http://127.0.0.1:${PORT}`);
+}
+
+if (process.env.APP_ORIGIN) {
+    const origin = new URL(process.env.APP_ORIGIN);
+
+    // Require an origin without a path, query, credentials or fragment.
+    if (process.env.APP_ORIGIN !== origin.origin ||
+        !["http:", "https:"].includes(origin.protocol) ||
+        (isProduction && origin.protocol !== "https:")) {
+        throw new Error("APP_ORIGIN must be a valid application origin (HTTPS in production).");
+    }
+
+    allowedOrigins.add(origin.origin);
+} else if (isProduction) {
+    throw new Error("APP_ORIGIN is required in production.");
+}
+
+// Shared cookie settings for session creation and logout.
+const sessionCookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
+    path: "/"
+};
 
 // Store student records outside the public directory
 // to prevent direct access through the browser.
@@ -84,19 +143,94 @@ if (!fs.existsSync(AVAILABILITY_FILE)) {
     fs.writeFileSync(AVAILABILITY_FILE, "[]");
 }
 
+// Configure HTTP security headers while allowing existing Bootstrap assets.
+// Inline styles are allowed for Bootstrap components, but inline scripts are not.
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
+            styleSrc: ["'self'", "https://cdn.jsdelivr.net", "'unsafe-inline'"],
+            fontSrc: ["'self'", "https://cdn.jsdelivr.net"],
+            imgSrc: ["'self'", "data:"],
+            connectSrc: ["'self'"],
+            formAction: ["'self'"],
+            frameAncestors: ["'none'"],
+            upgradeInsecureRequests: isProduction ? [] : null
+        }
+    },
+    strictTransportSecurity: isProduction ? undefined : false
+}));
+
+// Require HTTPS in production. A trusted reverse proxy may terminate TLS.
+app.use((req, res, next) => {
+    if (isProduction && !req.secure) {
+        return res.status(400).json({ message: "HTTPS is required." });
+    }
+    next();
+});
+
+// Prevent caching of API responses containing student information.
+app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
+
+// Protect state-changing API requests against cross-site request forgery.
+// Browsers supply the Origin header for same-origin POST, PUT and DELETE requests.
+// Requests with a missing or unrecognized origin are rejected.
+app.use("/api", (req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+        return next();
+    }
+
+    if (!allowedOrigins.has(req.get("Origin"))) {
+        return res.status(403).json({
+            message: "Request origin is not allowed."
+        });
+    }
+
+    next();
+});
+
+// Limit repeated login and registration requests from the same IP address.
+// These limits count all attempts and use an in-memory store for local testing.
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many login attempts. Please try again later." }
+});
+
+const registrationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many registration attempts. Please try again later." }
+});
+
+// Apply the limits before parsing request bodies or creating sessions.
+app.post("/api/login", loginLimiter);
+app.post("/api/register", registrationLimiter);
+
 // Allows Express to read JSON data sent in HTTP requests.
-app.use(express.json());
+app.use(express.json({ limit: "16kb" }));
 
 // Configures server-side session management.
+// A persistent session store will be added during the storage phase.
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+        ...sessionCookieOptions,
+        maxAge: 8 * 60 * 60 * 1000
+    }
 }));
 
-// app.use() registers functionality that Express uses when handling requests
-// express.static() allows Express to serve files such as HTML, CSS, JavaScript, and images.
-app.use(express.static("public"));
+// Serve only files located inside the public directory.
+app.use(express.static(path.join(__dirname, "public")));
 
 // Prevents unauthenticated users from accessing protected pages.
 function requireAuth(req, res, next) {
@@ -249,7 +383,7 @@ app.post("/api/logout", (req, res) => {
         }
 
         // Remove the session ID cookie from the browser.
-        res.clearCookie("connect.sid");
+        res.clearCookie("connect.sid", sessionCookieOptions);
 
         // Confirm successful logout.
         res.json({ message: "Logout successful!" });
@@ -955,6 +1089,24 @@ app.delete("/api/availability", requireApiAuth, (req, res) => {
             message: "Unable to withdraw availability."
         });
     }
+});
+
+// Handle malformed or oversized request bodies without exposing server details.
+app.use((error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({ message: "Invalid JSON request." });
+    }
+
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({ message: "Request body is too large." });
+    }
+
+    console.error("Unexpected server error:", error);
+    res.status(500).json({ message: "Unable to process the request." });
 });
 
 // app.listen() starts the server. The arrow function () => { ... } runs when the server starts listening.

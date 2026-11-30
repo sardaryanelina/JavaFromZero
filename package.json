@@ -2,25 +2,21 @@
   "name": "javafromzero",
   "version": "1.0.0",
   "description": "Beginner-friendly Java learning platform with course information, registration, scheduling, and student features.",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
+    "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/sardaryanelina/JavaFromZero.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/sardaryanelina/JavaFromZero/issues"
-  },
-  "homepage": "https://github.com/sardaryanelina/JavaFromZero#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "express": "^5.3.0",
-    "express-session": "^1.19.0"
-  }
+    "express-rate-limit": "^8.0.0",
+    "express-session": "^1.19.0",
+    "helmet": "^8.0.0"
+  },
+  "private": true
 }
