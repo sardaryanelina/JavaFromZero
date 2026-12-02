@@ -41,11 +41,15 @@
                         <li class="nav-item">
                             <a class="nav-link" href="index.html#testimonials">Testimonials</a>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item" data-guest-nav>
                             <a class="nav-link" href="login.html">Log in</a>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item" data-guest-nav>
                             <a class="nav-link nav-register" href="register.html">Register</a>
+                        </li>
+                        <!-- Shown only when the server confirms an active student session. -->
+                        <li class="nav-item d-none" data-student-nav>
+                            <a class="nav-link nav-register" href="dashboard.html">Dashboard</a>
                         </li>
                     </ul>
                 </div>
@@ -367,6 +371,8 @@
     </script>
     <!-- Landing page JavaScript -->
     <script src="js/home.js"></script>
+    <!-- Keep the public navigation consistent with the server-side session. -->
+    <script src="js/public-navigation.js"></script>
 </body>
 
 </html>

@@ -295,6 +295,12 @@ body {
 
 .auth-card h1 {
     font-size: 1.7rem;
+    margin-bottom: 0.5rem;
+}
+
+.auth-intro {
+    color: #514B45;
+    font-size: 0.95rem;
     margin-bottom: 2rem;
 }
 
@@ -327,6 +333,115 @@ body {
 
 .auth-switch a:hover {
     text-decoration: underline;
+}
+
+/* Authentication password visibility and inline form feedback */
+.auth-card [hidden] {
+    display: none !important;
+}
+
+.auth-password-field {
+    position: relative;
+}
+
+.auth-card .auth-password-field .form-control {
+    padding-right: 3.5rem;
+}
+
+.auth-password-toggle {
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #514B45;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.auth-password-toggle:hover {
+    color: #8B5E3C;
+    background-color: #F7F3EC;
+}
+
+.auth-card .form-control:focus {
+    border-color: #8B5E3C;
+    box-shadow: 0 0 0 0.2rem rgba(139, 94, 60, 0.16);
+}
+
+.auth-card button:focus-visible,
+.auth-card a:focus-visible,
+.auth-card .auth-message:focus-visible {
+    outline: 2px solid #292724;
+    outline-offset: 3px;
+}
+
+.auth-message {
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.auth-message-error {
+    color: #8C3329;
+    background-color: #FBF0ED;
+    border-color: #DFC3BB;
+}
+
+.auth-message-success {
+    color: #365D3D;
+    background-color: #EDF4EE;
+    border-color: #CBDDCD;
+}
+
+.auth-message-success strong,
+.auth-message-success span {
+    display: block;
+}
+
+.auth-validation.auth-valid {
+    color: #365D3D;
+}
+
+.auth-validation.auth-invalid {
+    color: #8C3329;
+}
+
+.auth-card .form-control[aria-invalid="true"] {
+    border-color: #BC7770;
+}
+
+.auth-card .auth-btn:disabled {
+    color: #FFFFFF;
+    background-color: #8B5E3C;
+    border-color: #8B5E3C;
+    opacity: 0.75;
+    cursor: wait;
+}
+
+.auth-card .auth-spinner {
+    margin-right: 0.4rem;
+}
+
+/* Keep forms comfortable on small mobile screens. */
+@media (max-width: 575.98px) {
+    .auth-section {
+        padding: 3rem 0;
+    }
+
+    .auth-card {
+        padding: 1.5rem;
+    }
 }
 
 /* Student Dashboard */
