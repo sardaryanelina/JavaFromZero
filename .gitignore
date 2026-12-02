@@ -150,3 +150,8 @@ vite.config.ts.timestamp-*
 
 # Private student data
 data/
+
+# macOS metadata and archive artifacts
+.DS_Store
+__MACOSX/
+._*
