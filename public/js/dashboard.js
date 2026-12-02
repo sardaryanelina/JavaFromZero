@@ -63,6 +63,15 @@ logoutButton.addEventListener("click", () => {
 const selectGroupA = document.getElementById("selectGroupA");
 const selectGroupB = document.getElementById("selectGroupB");
 const scheduleContent = document.getElementById("scheduleContent");
+const summaryState = document.getElementById("schedule-summary-state");
+const summaryHeading = document.getElementById("schedule-summary-heading");
+const summaryDescription = document.getElementById("schedule-summary-description");
+const summaryDetails = document.getElementById("schedule-summary-details");
+const summaryDays = document.getElementById("schedule-summary-days");
+const summaryTime = document.getElementById("schedule-summary-time");
+const summaryDateRow = document.getElementById("schedule-summary-date-row");
+const summaryDate = document.getElementById("schedule-summary-date");
+const summaryAction = document.getElementById("schedule-summary-action");
 const selectionTitle = document.getElementById("availableClassesModalTitle");
 const selectionDescription = document.getElementById("classSelectionDescription");
 const availabilityDescription = document.getElementById("availabilityDescription");
@@ -168,8 +177,11 @@ function formatTime(time) {
 function updateControls() {
     const disabled = isBusy || !selectionsLoaded;
 
-    selectGroupA.disabled = disabled || currentEnrollment?.classId === "group-a";
-    selectGroupB.disabled = disabled || currentEnrollment?.classId === "group-b";
+    selectGroupA.disabled = disabled || !availableClasses.some(item => item.id === "group-a") ||
+        currentEnrollment?.classId === "group-a";
+    selectGroupB.disabled = disabled || !availableClasses.some(item => item.id === "group-b") ||
+        currentEnrollment?.classId === "group-b";
+    summaryAction.disabled = disabled;
     toggleAvailability.disabled = disabled;
     logoutButton.disabled = isBusy;
 
@@ -181,6 +193,70 @@ function updateControls() {
     scheduleContent.querySelectorAll("button").forEach(button => {
         button.disabled = disabled;
     });
+}
+
+// Formats the class start date consistently in every schedule view.
+function formatClassDate(date) {
+    return new Date(date + "T00:00:00").toLocaleDateString("en-CA", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+}
+
+// Updates the dashboard summary using the same saved selection as the dialogs.
+function renderScheduleSummary(hasError = false) {
+    const selectedClass = availableClasses.find(item => item.id === currentEnrollment?.classId);
+
+    // Clear details from the previous selection before displaying the new state.
+    summaryDescription.hidden = true;
+    summaryDetails.hidden = true;
+    summaryDateRow.hidden = true;
+    summaryDays.textContent = "";
+    summaryTime.textContent = "";
+    summaryDate.textContent = "";
+    summaryDescription.textContent = "";
+    summaryAction.hidden = hasError;
+    summaryAction.dataset.bsTarget = "#availableClassesModal";
+
+    if (hasError) {
+        summaryState.dataset.state = "error";
+        summaryState.textContent = "Unavailable";
+        summaryHeading.textContent = "Unable to load your schedule";
+        summaryDescription.textContent = "Please refresh the page to try again.";
+        summaryDescription.hidden = false;
+        return;
+    }
+
+    if (currentAvailability) {
+        summaryState.dataset.state = "waiting";
+        summaryState.textContent = "Request submitted";
+        summaryHeading.textContent = "Waiting for another class";
+        summaryDescription.textContent = "Your availability request is saved. We'll contact you if a suitable class becomes available.";
+        summaryDescription.hidden = false;
+        summaryDays.textContent = currentAvailability.days.join(", ");
+        summaryTime.textContent = `${formatTime(currentAvailability.startTime)} – ${formatTime(currentAvailability.endTime)} (Montreal time)`;
+        summaryDetails.hidden = false;
+        summaryAction.textContent = "Manage availability";
+    } else if (selectedClass) {
+        summaryState.dataset.state = "enrolled";
+        summaryState.textContent = "Enrolled";
+        summaryHeading.textContent = `${selectedClass.group} — ${selectedClass.name}`;
+        summaryDays.textContent = selectedClass.days;
+        summaryTime.textContent = `${selectedClass.time} (Montreal time)`;
+        summaryDate.textContent = `Starts ${formatClassDate(selectedClass.startDate)}`;
+        summaryDateRow.hidden = false;
+        summaryDetails.hidden = false;
+        summaryAction.textContent = "Manage schedule";
+        summaryAction.dataset.bsTarget = "#scheduleModal";
+    } else {
+        summaryState.dataset.state = "new";
+        summaryState.textContent = "Not enrolled";
+        summaryHeading.textContent = "Ready to begin?";
+        summaryDescription.textContent = "Choose a class that fits your schedule to begin learning Java.";
+        summaryDescription.hidden = false;
+        summaryAction.textContent = "Browse available classes";
+    }
 }
 
 // Displays the current class, waiting status or initial schedule.
@@ -244,13 +320,7 @@ function renderSchedule() {
         `${selectedClass.time} (Montreal time)`;
 
     // Format the starting date for a more readable display.
-    const formattedDate = new Date(
-        selectedClass.startDate + "T00:00:00"
-    ).toLocaleDateString("en-CA", {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
+    const formattedDate = formatClassDate(selectedClass.startDate);
 
     document.getElementById("selectedClassDate").textContent = `Starts ${formattedDate}`;
     document.getElementById("cancelEnrollment").addEventListener("click", cancelEnrollment);
@@ -262,6 +332,18 @@ function renderSelections() {
     selectionDescription.textContent = currentEnrollment
         ? "Choose a different class or request another class time."
         : "Choose a class that fits your schedule.";
+
+    // Populate the existing group options from the backend rather than duplicate dates in HTML.
+    for (const letter of ["A", "B"]) {
+        const item = availableClasses.find(group => group.id === `group-${letter.toLowerCase()}`);
+        document.getElementById(`group${letter}Card`).hidden = !item;
+        if (item) {
+            document.getElementById(`group${letter}Name`).textContent = `${item.group} - ${item.name}`;
+            document.getElementById(`group${letter}Days`).textContent = item.days;
+            document.getElementById(`group${letter}Time`).textContent = `${item.time} (Montreal time)`;
+            document.getElementById(`group${letter}Date`).textContent = `Starts ${formatClassDate(item.startDate)}`;
+        }
+    }
 
     // Keep the current class visible but prevent selecting it again.
     for (const [button, id, group] of [
@@ -325,11 +407,13 @@ async function refreshStudentSelections() {
 
         renderSchedule();
         renderSelections();
+        renderScheduleSummary();
         selectionsLoaded = true;
         return true;
 
     } catch (error) {
         console.error("Student selection loading error:", error);
+        renderScheduleSummary(true);
         scheduleContent.textContent = "Unable to load your schedule. Please refresh the page.";
         availabilityStatus.textContent = "Unable to load your selections. Please refresh the page.";
         return false;

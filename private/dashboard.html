@@ -21,12 +21,12 @@
 <body class="d-flex flex-column min-vh-100">
 
     <header>
-        <nav class="navbar" aria-label="Main navigation">
+        <nav class="navbar dashboard-navbar" aria-label="Main navigation">
             <div class="container">
                 <a class="navbar-brand" href="index.html">Java by Elina</a>
 
                 <!-- Student account navigation -->
-                <div class="d-flex align-items-center flex-wrap gap-3">
+                <div class="dashboard-nav-actions d-flex align-items-center flex-wrap gap-3">
 
                     <a class="nav-link" href="#" id="account-link">
                         <i class="bi bi-person-circle me-2" aria-hidden="true"></i>My account
@@ -46,59 +46,84 @@
             <div class="container">
                 <h1 id="dashboard-title">Hi, Student!</h1>
 
-                <div class="row g-4">
-
-                    <div class="col-md-6">
-                        <a href="https://drive.google.com/drive/folders/139JdDVGglQ1jRyWz4yvL2uJZmgTkTIVr"
-                            target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
-
-                            <div class="dashboard-card">
-                                <i class="bi bi-book"></i>
-                                <h2>Course materials</h2>
-                                <p>Lessons and downloadable resources</p>
-                            </div>
-
-                        </a>
+                <!-- The current selection is visible without opening a dialog. -->
+                <section class="dashboard-card dashboard-schedule mb-4" aria-labelledby="schedule-summary-title">
+                    <div class="dashboard-schedule-header">
+                        <h2 id="schedule-summary-title">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i> My schedule
+                        </h2>
+                        <span class="schedule-state" id="schedule-summary-state" data-state="loading">Loading</span>
                     </div>
 
-                    <div class="col-md-6">
-                        <a href="https://drive.google.com/drive/folders/1f3AXaWYICIZ4c5w4Vhrbz60Z1M5je0P6"
-                            target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
-
-                            <div class="dashboard-card">
-                                <i class="bi bi-play-circle"></i>
-                                <h2>Video lessons</h2>
-                                <p>Watch your Java lessons</p>
-                            </div>
-
-                        </a>
+                    <div id="schedule-summary-content" aria-live="polite" aria-atomic="true">
+                        <h3 id="schedule-summary-heading">Loading your schedule...</h3>
+                        <p id="schedule-summary-description" hidden></p>
+                        <div id="schedule-summary-details" class="schedule-summary-details" hidden>
+                            <p><i class="bi bi-calendar3" aria-hidden="true"></i><span id="schedule-summary-days"></span></p>
+                            <p><i class="bi bi-clock" aria-hidden="true"></i><span id="schedule-summary-time"></span></p>
+                            <p id="schedule-summary-date-row" hidden><i class="bi bi-calendar-check" aria-hidden="true"></i><span id="schedule-summary-date"></span></p>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <a href="https://drive.google.com/drive/folders/1R2PHI_IU6XLZVs5BSPFRHnDqnbtzWHfJ"
-                            target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
+                    <button type="button" class="btn auth-btn schedule-summary-action" id="schedule-summary-action"
+                        data-bs-toggle="modal" data-bs-target="#availableClassesModal" disabled>
+                        Browse available classes
+                    </button>
+                </section>
 
-                            <div class="dashboard-card">
-                                <i class="bi bi-code-slash"></i>
-                                <h2>Exercises</h2>
-                                <p>Practice your programming skills</p>
-                            </div>
+                <!-- Learning resources remain separate from class management. -->
+                <section class="dashboard-resources" aria-labelledby="resources-title">
+                    <h2 id="resources-title">Learning resources</h2>
+                    <p class="dashboard-resources-intro">Everything you need for your Java course.</p>
+                    <div class="row g-4">
 
-                        </a>
+                        <div class="col-md-6 col-lg-4">
+                            <a href="https://drive.google.com/drive/folders/139JdDVGglQ1jRyWz4yvL2uJZmgTkTIVr"
+                                target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
+                                <div class="dashboard-card dashboard-resource-card">
+                                    <i class="bi bi-book" aria-hidden="true"></i>
+                                    <h3>Course materials</h3>
+                                    <p>Lessons and downloadable resources</p>
+                                    <span class="resource-link-label">
+                                        Open resources <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                        <span class="visually-hidden"> (opens in a new tab)</span>
+                                    </span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <a href="https://drive.google.com/drive/folders/1f3AXaWYICIZ4c5w4Vhrbz60Z1M5je0P6"
+                                target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
+                                <div class="dashboard-card dashboard-resource-card">
+                                    <i class="bi bi-play-circle" aria-hidden="true"></i>
+                                    <h3>Video lessons</h3>
+                                    <p>Watch your recorded Java lessons</p>
+                                    <span class="resource-link-label">
+                                        Open resources <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                        <span class="visually-hidden"> (opens in a new tab)</span>
+                                    </span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <a href="https://drive.google.com/drive/folders/1R2PHI_IU6XLZVs5BSPFRHnDqnbtzWHfJ"
+                                target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
+                                <div class="dashboard-card dashboard-resource-card">
+                                    <i class="bi bi-code-slash" aria-hidden="true"></i>
+                                    <h3>Exercises</h3>
+                                    <p>Practice your programming skills</p>
+                                    <span class="resource-link-label">
+                                        Open resources <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                        <span class="visually-hidden"> (opens in a new tab)</span>
+                                    </span>
+                                </div>
+                            </a>
+                        </div>
+
                     </div>
-
-                    <div class="col-md-6">
-                        <button type="button" class="dashboard-card dashboard-card-button" data-bs-toggle="modal"
-                            data-bs-target="#scheduleModal">
-
-                            <i class="bi bi-calendar-event"></i>
-                            <h2>My schedule</h2>
-                            <p>View your upcoming classes</p>
-
-                        </button>
-                    </div>
-
-                </div>
+                </section>
             </div>
         </section>
     </main>
@@ -155,23 +180,23 @@
                 <div class="modal-body">
                     <p id="classSelectionDescription">Choose a class that fits your schedule.</p>
 
-                    <!-- Group A -->
-                    <div class="border rounded p-3 mb-3">
-                        <h3 class="fs-5">Group A - Java for Beginners</h3>
+                    <!-- Group A: class details are loaded from the backend. -->
+                    <div class="border rounded p-3 mb-3" id="groupACard" hidden>
+                        <h3 class="fs-5" id="groupAName"></h3>
 
                         <p class="mb-1">
-                            <i class="bi bi-calendar3 me-2"></i>
-                            Monday &amp; Thursday
+                            <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+                            <span id="groupADays"></span>
                         </p>
 
                         <p class="mb-1">
-                            <i class="bi bi-clock me-2"></i>
-                            7:00 PM - 8:00 PM (Montreal time)
+                            <i class="bi bi-clock me-2" aria-hidden="true"></i>
+                            <span id="groupATime"></span>
                         </p>
 
                         <p class="mb-3">
-                            <i class="bi bi-calendar-check me-2"></i>
-                            Starts January 18, 2027
+                            <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
+                            <span id="groupADate"></span>
                         </p>
 
                         <button type="button" class="btn auth-btn" id="selectGroupA" disabled>
@@ -179,23 +204,23 @@
                         </button>
                     </div>
 
-                    <!-- Group B -->
-                    <div class="border rounded p-3 mb-3">
-                        <h3 class="fs-5">Group B - Java for Beginners</h3>
+                    <!-- Group B: class details are loaded from the backend. -->
+                    <div class="border rounded p-3 mb-3" id="groupBCard" hidden>
+                        <h3 class="fs-5" id="groupBName"></h3>
 
                         <p class="mb-1">
-                            <i class="bi bi-calendar3 me-2"></i>
-                            Tuesday &amp; Friday
+                            <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+                            <span id="groupBDays"></span>
                         </p>
 
                         <p class="mb-1">
-                            <i class="bi bi-clock me-2"></i>
-                            7:00 PM - 8:00 PM (Montreal time)
+                            <i class="bi bi-clock me-2" aria-hidden="true"></i>
+                            <span id="groupBTime"></span>
                         </p>
 
                         <p class="mb-3">
-                            <i class="bi bi-calendar-check me-2"></i>
-                            Starts January 19, 2027
+                            <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
+                            <span id="groupBDate"></span>
                         </p>
 
                         <button type="button" class="btn auth-btn" id="selectGroupB" disabled>

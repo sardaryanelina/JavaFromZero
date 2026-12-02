@@ -760,3 +760,189 @@ body {
         scroll-behavior: auto;
     }
 }
+
+
+/* Dashboard overview and learning resources */
+.dashboard-schedule {
+    padding: 1.75rem 2rem;
+}
+
+.dashboard-schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #E5DED3;
+}
+
+.dashboard-schedule-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.dashboard-schedule-header h2 i {
+    font-size: 1.5rem;
+}
+
+.schedule-state {
+    background-color: #F0EAE1;
+    color: #514B45;
+    border-radius: 6px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.schedule-state[data-state="enrolled"] {
+    background-color: #EDF4EE;
+    color: #365D3D;
+}
+
+.schedule-state[data-state="waiting"] {
+    background-color: #F5E9D8;
+    color: #765126;
+}
+
+.schedule-state[data-state="error"] {
+    background-color: #FBF0ED;
+    color: #8C3329;
+}
+
+.dashboard-schedule h3 {
+    color: #292724;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.55rem;
+}
+
+.dashboard-schedule p {
+    color: #514B45;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.schedule-summary-details p {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-top: 0.35rem;
+}
+
+.schedule-summary-details i {
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.dashboard-schedule [hidden] {
+    display: none !important;
+}
+
+.schedule-summary-action {
+    margin-top: 1.25rem;
+    padding: 0.65rem 1rem;
+    font-weight: 500;
+}
+
+.schedule-summary-action:disabled {
+    background-color: #E5DED3;
+    border-color: #E5DED3;
+    color: #514B45;
+    opacity: 1;
+}
+
+.dashboard-resources {
+    margin-top: 2rem;
+}
+
+.dashboard-resources > h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.dashboard-resources-intro {
+    color: #514B45;
+    margin-bottom: 1.25rem;
+}
+
+.dashboard-resource-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.5rem;
+}
+
+.dashboard-resource-card h3 {
+    color: #292724;
+    font-size: 1.2rem;
+    margin-top: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-resource-card p {
+    color: #514B45;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.resource-link-label {
+    color: #8B5E3C;
+    margin-top: auto;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.resource-link-label i {
+    font-size: 0.85rem;
+    margin-left: 0.25rem;
+}
+
+.dashboard-card-link:hover .resource-link-label {
+    text-decoration: underline;
+}
+
+.dashboard-card-link:focus-visible,
+.dashboard-schedule button:focus-visible,
+.dashboard-navbar a:focus-visible,
+.dashboard-navbar button:focus-visible {
+    outline: 2px solid #292724;
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* Keep the private navigation and overview comfortable on narrow screens. */
+.dashboard-navbar .nav-link {
+    margin-left: 0;
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-section {
+        padding: 2.5rem 0;
+    }
+
+    .dashboard-section h1 {
+        font-size: 1.65rem;
+        margin-bottom: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-schedule,
+    .dashboard-resource-card {
+        padding: 1.25rem;
+    }
+
+    .dashboard-navbar .container {
+        row-gap: 0.5rem;
+    }
+
+    .dashboard-navbar .dashboard-nav-actions {
+        gap: 0.75rem !important;
+    }
+}
