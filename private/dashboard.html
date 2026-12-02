@@ -45,6 +45,11 @@
         <section class="dashboard-section" aria-labelledby="dashboard-title">
             <div class="container">
                 <h1 id="dashboard-title">Hi, Student!</h1>
+                <div id="dashboardNotice" class="dashboard-notice" hidden>
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div class="dashboard-notice-text" role="status" aria-live="polite" tabindex="-1"></div>
+                        <button type="button" class="btn-close notice-dismiss" aria-label="Dismiss notification"></button>
+                    </div>
 
                 <!-- The current selection is visible without opening a dialog. -->
                 <section class="dashboard-card dashboard-schedule mb-4" aria-labelledby="schedule-summary-title">
@@ -129,10 +134,13 @@
     </main>
 
     <!-- Schedule modal -->
-    <div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalTitle" aria-hidden="true">
+    <div class="modal fade class-management-modal" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalTitle" aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
+                <div class="class-saving-indicator" role="status" hidden>
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Saving your selection…
+                </div>
 
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="scheduleModalTitle">
@@ -142,6 +150,11 @@
                     </button>
                 </div>
 
+                <div id="scheduleNotice" class="dashboard-notice" hidden>
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div class="dashboard-notice-text" role="status" aria-live="polite" tabindex="-1"></div>
+                        <button type="button" class="btn-close notice-dismiss" aria-label="Dismiss notification"></button>
+                    </div>
                 <div class="modal-body text-center py-5" id="scheduleContent">
                     <i class="bi bi-calendar-plus fs-1 schedule-icon" aria-hidden="true"></i>
 
@@ -162,11 +175,14 @@
     </div>
 
     <!-- Available classes modal -->
-    <div class="modal fade" id="availableClassesModal" tabindex="-1" aria-labelledby="availableClassesModalTitle"
+    <div class="modal fade class-management-modal" id="availableClassesModal" tabindex="-1" aria-labelledby="availableClassesModalTitle"
         aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content">
+                <div class="class-saving-indicator" role="status" hidden>
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Saving your selection…
+                </div>
 
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="availableClassesModalTitle">
@@ -179,9 +195,19 @@
 
                 <div class="modal-body">
                     <p id="classSelectionDescription">Choose a class that fits your schedule.</p>
+                    <div id="selectionNotice" class="dashboard-notice" hidden>
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div class="dashboard-notice-text" role="status" aria-live="polite" tabindex="-1"></div>
+                        <button type="button" class="btn-close notice-dismiss" aria-label="Dismiss notification"></button>
+                    </div>
+                    <div class="class-group-grid">
 
                     <!-- Group A: class details are loaded from the backend. -->
-                    <div class="border rounded p-3 mb-3" id="groupACard" hidden>
+                    <div class="class-option" id="groupACard" hidden>
+                        <div class="class-option-header">
+                            <p class="class-group-label" id="groupALabel">Group A</p>
+                            <span class="class-current-label" id="groupACurrent" hidden>Currently enrolled</span>
+                        </div>
                         <h3 class="fs-5" id="groupAName"></h3>
 
                         <p class="mb-1">
@@ -199,13 +225,17 @@
                             <span id="groupADate"></span>
                         </p>
 
-                        <button type="button" class="btn auth-btn" id="selectGroupA" disabled>
+                        <button type="button" class="btn auth-btn class-select-button" id="selectGroupA" disabled>
                             Select Group A
                         </button>
                     </div>
 
                     <!-- Group B: class details are loaded from the backend. -->
-                    <div class="border rounded p-3 mb-3" id="groupBCard" hidden>
+                    <div class="class-option" id="groupBCard" hidden>
+                        <div class="class-option-header">
+                            <p class="class-group-label" id="groupBLabel">Group B</p>
+                            <span class="class-current-label" id="groupBCurrent" hidden>Currently enrolled</span>
+                        </div>
                         <h3 class="fs-5" id="groupBName"></h3>
 
                         <p class="mb-1">
@@ -223,27 +253,35 @@
                             <span id="groupBDate"></span>
                         </p>
 
-                        <button type="button" class="btn auth-btn" id="selectGroupB" disabled>
+                        <button type="button" class="btn auth-btn class-select-button" id="selectGroupB" disabled>
                             Select Group B
                         </button>
                     </div>
 
+                    </div>
+                    <p class="form-text mt-2 mb-4">All class times are in Montreal time (ET).</p>
+
                     <!-- Request another class time -->
                     <div class="border rounded p-3 availability-card">
-                        <h3 class="fs-5">Request another class time</h3>
+                        <h3 class="fs-5"><i class="bi bi-calendar-event me-2" aria-hidden="true"></i>Request another class time</h3>
 
                         <p id="availabilityDescription">
                             Neither of these classes fits your schedule? Share your availability,
                             and we'll contact you if a suitable class becomes available.
                         </p>
 
-                        <button type="button" class="btn auth-btn" id="toggleAvailability" data-bs-toggle="collapse"
+                        <button type="button" class="btn availability-toggle" id="toggleAvailability" data-bs-toggle="collapse"
                             data-bs-target="#availabilityForm" aria-expanded="false" aria-controls="availabilityForm" disabled>
                             Choose my availability
                         </button>
 
                         <div class="collapse mt-4" id="availabilityForm">
-                            <form id="classAvailabilityForm">
+                            <form id="classAvailabilityForm" method="post">
+                                <div id="availabilityNotice" class="dashboard-notice" hidden>
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div class="dashboard-notice-text" role="status" aria-live="polite" tabindex="-1"></div>
+                        <button type="button" class="btn-close notice-dismiss" aria-label="Dismiss notification"></button>
+                    </div>
 
                                 <!-- Preferred day of the week -->
                                 <fieldset>
@@ -251,51 +289,35 @@
                                         Preferred days
                                     </legend>
 
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Monday" id="dayMonday">
-                                                <label class="form-check-label" for="dayMonday">Monday</label>
-                                            </div>
-
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Tuesday" id="dayTuesday">
-                                                <label class="form-check-label" for="dayTuesday">Tuesday</label>
-                                            </div>
-
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Wednesday" id="dayWednesday">
-                                                <label class="form-check-label" for="dayWednesday">Wednesday</label>
-                                            </div>
-
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Thursday" id="dayThursday">
-                                                <label class="form-check-label" for="dayThursday">Thursday</label>
-                                            </div>
+                                    <p class="form-text mt-0">Select all days that work for you.</p>
+                                    <div class="availability-days">
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Monday" id="dayMonday">
+                                            <label class="btn" for="dayMonday">Monday</label>
                                         </div>
-
-                                        <div class="col-sm-6">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Friday" id="dayFriday">
-                                                <label class="form-check-label" for="dayFriday">Friday</label>
-                                            </div>
-
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Saturday" id="daySaturday">
-                                                <label class="form-check-label" for="daySaturday">Saturday</label>
-                                            </div>
-
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="days"
-                                                    value="Sunday" id="daySunday">
-                                                <label class="form-check-label" for="daySunday">Sunday</label>
-                                            </div>
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Tuesday" id="dayTuesday">
+                                            <label class="btn" for="dayTuesday">Tuesday</label>
+                                        </div>
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Wednesday" id="dayWednesday">
+                                            <label class="btn" for="dayWednesday">Wednesday</label>
+                                        </div>
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Thursday" id="dayThursday">
+                                            <label class="btn" for="dayThursday">Thursday</label>
+                                        </div>
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Friday" id="dayFriday">
+                                            <label class="btn" for="dayFriday">Friday</label>
+                                        </div>
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Saturday" id="daySaturday">
+                                            <label class="btn" for="daySaturday">Saturday</label>
+                                        </div>
+                                        <div class="availability-day">
+                                            <input class="btn-check" type="checkbox" name="days" value="Sunday" id="daySunday">
+                                            <label class="btn" for="daySunday">Sunday</label>
                                         </div>
                                     </div>
                                 </fieldset>
@@ -305,7 +327,7 @@
                                     <legend class="fs-6 fw-semibold">Preferred time range</legend>
 
                                     <div class="row g-3">
-                                        <div class="col-lg-6">
+                                        <div class="col-sm-6">
                                             <fieldset>
                                                 <legend class="fs-6">Available from</legend>
                                                 <div class="d-flex gap-1 availability-time">
@@ -339,7 +361,7 @@
                                             </fieldset>
                                         </div>
 
-                                        <div class="col-lg-6">
+                                        <div class="col-sm-6">
                                             <fieldset>
                                                 <legend class="fs-6">Available until</legend>
                                                 <div class="d-flex gap-1 availability-time">
@@ -389,7 +411,7 @@
                                 </div>
 
                                 <!-- Availability request actions -->
-                                <div class="d-grid gap-2 mt-3">
+                                <div class="d-flex flex-wrap gap-2 mt-3 availability-actions">
 
                                     <button type="submit" class="btn auth-btn" id="submitAvailability" disabled>
                                         Submit availability
@@ -416,6 +438,18 @@
             </div>
         </div>
     </div>
+
+    <!-- Reusable confirmation dialog; moved into the active modal when opened. -->
+    <dialog id="selectionConfirmation" class="selection-confirmation" aria-labelledby="confirmationTitle"
+        aria-describedby="confirmationDescription">
+        <div class="confirmation-icon"><i class="bi bi-calendar-event" aria-hidden="true"></i></div>
+        <h2 id="confirmationTitle"></h2>
+        <p id="confirmationDescription"></p>
+        <div class="confirmation-actions">
+            <button type="button" class="btn confirmation-back" id="confirmationBack" autofocus>Go back</button>
+            <button type="button" class="btn auth-btn confirmation-accept" id="confirmationAccept">Confirm</button>
+        </div>
+    </dialog>
 
     <footer class="site-footer">
         <div class="container">

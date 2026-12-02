@@ -28,7 +28,7 @@ fetch("/api/me")
     })
     .catch(error => {
         console.error("Dashboard error:", error);
-        alert("Unable to load student information.");
+        showNotice("dashboardNotice", "Unable to load student information.", "error");
     });
 
 // Listen for clicks on the logout button.
@@ -40,6 +40,7 @@ logoutButton.addEventListener("click", () => {
     }
 
     // Send a logout request to the backend.
+    logoutButton.disabled = true;
     fetch("/api/logout", {
         method: "POST"
     })
@@ -55,7 +56,8 @@ logoutButton.addEventListener("click", () => {
         })
         .catch(error => {
             console.error("Logout error:", error);
-            alert("Unable to log out. Please try again.");
+            logoutButton.disabled = false;
+            showNotice("dashboardNotice", "Unable to log out. Please try again.", "error");
         });
 });
 
@@ -92,6 +94,73 @@ let currentEnrollment = null;
 let currentAvailability = null;
 let selectionsLoaded = false;
 let isBusy = false;
+let isSaving = false;
+
+// Display a dismissible notification without interrupting the student.
+function showNotice(id, message, type = "success", focus = false) {
+    const notice = document.getElementById(id);
+    const text = notice.querySelector(".dashboard-notice-text");
+    notice.dataset.type = type;
+    notice.querySelector("i").className = type === "success"
+        ? "bi bi-check-circle" : "bi bi-exclamation-circle";
+    text.setAttribute("role", type === "error" ? "alert" : "status");
+    text.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
+    notice.hidden = false;
+    text.textContent = message;
+    if (focus) text.focus();
+}
+
+function clearNotice(id) {
+    const notice = document.getElementById(id);
+    notice.hidden = true;
+    notice.querySelector(".dashboard-notice-text").textContent = "";
+}
+
+document.querySelectorAll(".notice-dismiss").forEach(button => {
+    button.addEventListener("click", () => clearNotice(button.closest(".dashboard-notice").id));
+});
+
+// Use a native HTML dialog for keyboard focus and modal semantics, without browser confirm().
+// Keep it inside the active Bootstrap modal so its focus trap does not conflict.
+function confirmSelection(title, description, label, destructive = false) {
+    const dialog = document.getElementById("selectionConfirmation");
+    const activeModal = document.querySelector(".class-management-modal.show");
+    (activeModal || document.body).appendChild(dialog);
+    document.getElementById("confirmationTitle").textContent = title;
+    document.getElementById("confirmationDescription").textContent = description;
+    const accept = document.getElementById("confirmationAccept");
+    const back = document.getElementById("confirmationBack");
+    accept.textContent = label;
+    dialog.classList.toggle("is-destructive", destructive);
+    dialog.querySelector(".confirmation-icon i").className = destructive
+        ? "bi bi-exclamation-triangle" : "bi bi-calendar-event";
+
+    return new Promise(resolve => {
+        accept.onclick = () => dialog.close("accept");
+        back.onclick = () => dialog.close("cancel");
+        dialog.returnValue = "cancel";
+        dialog.addEventListener("close", () => {
+            const accepted = dialog.returnValue === "accept";
+            document.body.appendChild(dialog);
+            resolve(accepted);
+        }, { once: true });
+        dialog.showModal();
+        back.focus();
+    });
+}
+
+// Escape dismisses only the confirmation, not the underlying Bootstrap dialog.
+document.getElementById("selectionConfirmation").addEventListener("keydown", event => {
+    if (event.key === "Escape") event.stopPropagation();
+});
+
+// A selection cannot be interrupted while its confirmation or network request is active.
+document.querySelectorAll(".class-management-modal").forEach(modal => {
+    modal.addEventListener("hide.bs.modal", event => {
+        if (isBusy) event.preventDefault();
+    });
+});
+
 
 // Sends a request to the backend and handles transition confirmations.
 async function enrollmentRequest(url, options = {}) {
@@ -117,10 +186,19 @@ async function enrollmentRequest(url, options = {}) {
         if (body.confirmTransition !== true) {
 
             // Ask the student before replacing an existing selection.
-            if (!confirm(data.message + "\n\nDo you wish to continue?")) {
+            const enrolling = url === "/api/enrollment";
+            isSaving = false;
+            updateControls();
+            if (!await confirmSelection(
+                enrolling ? "Confirm your enrollment?" : "Submit an availability request?",
+                data.message + " Do you wish to continue?",
+                enrolling ? "Confirm enrollment" : "Submit request"
+            )) {
                 return null;
             }
 
+            isSaving = true;
+            updateControls();
             // Resend the request with explicit confirmation.
             return enrollmentRequest(url, {
                 ...options,
@@ -176,6 +254,12 @@ function formatTime(time) {
 // Prevents simultaneous selection changes while loading or saving.
 function updateControls() {
     const disabled = isBusy || !selectionsLoaded;
+    document.querySelectorAll(".class-management-modal .modal-header .btn-close")
+        .forEach(button => { button.disabled = isBusy; });
+    document.querySelectorAll(".class-management-modal").forEach(modal => {
+        modal.querySelector(".modal-content").classList.toggle("is-saving", isSaving);
+        modal.querySelector(".class-saving-indicator").hidden = !isSaving;
+    });
 
     selectGroupA.disabled = disabled || !availableClasses.some(item => item.id === "group-a") ||
         currentEnrollment?.classId === "group-a";
@@ -338,9 +422,12 @@ function renderSelections() {
         const item = availableClasses.find(group => group.id === `group-${letter.toLowerCase()}`);
         document.getElementById(`group${letter}Card`).hidden = !item;
         if (item) {
-            document.getElementById(`group${letter}Name`).textContent = `${item.group} - ${item.name}`;
+            document.getElementById(`group${letter}Name`).textContent = item.name;
+            document.getElementById(`group${letter}Label`).textContent = item.group;
+            document.getElementById(`group${letter}Current`).hidden = currentEnrollment?.classId !== item.id;
+            document.getElementById(`group${letter}Card`).classList.toggle("is-current", currentEnrollment?.classId === item.id);
             document.getElementById(`group${letter}Days`).textContent = item.days;
-            document.getElementById(`group${letter}Time`).textContent = `${item.time} (Montreal time)`;
+            document.getElementById(`group${letter}Time`).textContent = item.time;
             document.getElementById(`group${letter}Date`).textContent = `Starts ${formatClassDate(item.startDate)}`;
         }
     }
@@ -438,15 +525,26 @@ function showSchedule() {
 }
 
 // Executes a selection change and refreshes both states after success.
-async function changeSelection(url, method, body) {
-    if (isBusy || !selectionsLoaded) {
-        return;
-    }
+async function changeSelection(url, method, body, confirmation = null) {
+    if (isBusy || !selectionsLoaded) return;
 
+    const trigger = document.activeElement;
+    const sourceModal = document.querySelector(".class-management-modal.show");
+    const errorNotice = sourceModal?.id === "scheduleModal" ? "scheduleNotice"
+        : url === "/api/availability" ? "availabilityNotice" : "selectionNotice";
+    for (const id of ["dashboardNotice", "scheduleNotice", "selectionNotice", "availabilityNotice"]) {
+        clearNotice(id);
+    }
     isBusy = true;
     updateControls();
+    let saved = false;
+    let refreshed = false;
+    let message = "";
 
     try {
+        if (confirmation && !await confirmSelection(...confirmation)) return;
+        isSaving = true;
+        updateControls();
         const options = { method: method };
         if (body) {
             options.headers = { "Content-Type": "application/json" };
@@ -454,60 +552,60 @@ async function changeSelection(url, method, body) {
         }
 
         const data = await enrollmentRequest(url, options);
+        // A declined confirmation must leave the form and selection unchanged.
+        if (!data) return;
 
-        // Preserve the current selection and form values if confirmation was cancelled.
-        if (!data) {
-            return;
-        }
-
-        const refreshed = await refreshStudentSelections();
-        if (refreshed) {
-            alert(data.message);
-            showSchedule();
-        } else {
-            alert(data.message + " Please refresh the page to see your current selection.");
-        }
+        saved = true;
+        message = data.message || "Your selection has been saved.";
+        refreshed = await refreshStudentSelections();
+        if (!refreshed) message += " Please refresh the page to see your current selection.";
 
     } catch (error) {
         console.error("Student selection error:", error);
-        alert(error.message);
-
-        // A stale selection or uncertain server response requires a fresh read.
-        // Validation errors leave the student's form values unchanged.
-        if (error.status !== 400) {
-            await refreshStudentSelections();
-        }
+        // Validation errors preserve the student's form values.
+        if (error.status !== 400) await refreshStudentSelections();
+        showNotice(errorNotice, error.message || "Unable to complete the request.", "error", true);
 
     } finally {
+        isSaving = false;
         isBusy = false;
         updateControls();
+        if (!saved && trigger?.isConnected && !trigger.disabled && !document.activeElement?.closest(".dashboard-notice")) {
+            trigger.focus();
+        }
+    }
+
+    if (saved) {
+        clearNotice("selectionNotice");
+        clearNotice("availabilityNotice");
+        // Show the result in the schedule dialog, and retain it on the overview after closing.
+        showNotice("scheduleNotice", message);
+        showNotice("dashboardNotice", message);
+        if (refreshed) showSchedule();
+        else if (sourceModal?.id === "availableClassesModal") showNotice("selectionNotice", message);
     }
 }
 
 // Creates or updates the student's class enrollment.
 async function selectClass(classId) {
-    if (isBusy || !selectionsLoaded || currentEnrollment?.classId === classId) {
-        return;
-    }
-
-    // Ask for confirmation before switching between existing classes.
-    if (currentEnrollment && !confirm("Are you sure you want to change your class?")) {
-        return;
-    }
-
+    if (isBusy || !selectionsLoaded || currentEnrollment?.classId === classId) return;
+    const previous = availableClasses.find(item => item.id === currentEnrollment?.classId);
+    const next = availableClasses.find(item => item.id === classId);
+    if (!next) return;
+    const confirmation = previous ? ["Change your class?",
+        `Your enrollment in ${previous.group} will be replaced with ${next.group}.`, "Change class"] : null;
     const method = currentEnrollment ? "PUT" : "POST";
-    await changeSelection("/api/enrollment", method, { classId: classId });
+    await changeSelection("/api/enrollment", method, { classId }, confirmation);
 }
 
 // Cancels the student's current class enrollment.
 async function cancelEnrollment() {
-    if (isBusy || !selectionsLoaded || !currentEnrollment) {
-        return;
-    }
-
-    if (confirm("Are you sure you want to cancel your enrollment?")) {
-        await changeSelection("/api/enrollment", "DELETE");
-    }
+    if (isBusy || !selectionsLoaded || !currentEnrollment) return;
+    await changeSelection("/api/enrollment", "DELETE", null, [
+        "Cancel your enrollment?",
+        "You will no longer be enrolled in your current class. You can select another available class later.",
+        "Cancel enrollment", true
+    ]);
 }
 
 // Connect the class selection buttons.
@@ -532,12 +630,12 @@ availabilityForm.addEventListener("submit", async event => {
 
     // Validate the selection before sending it to the backend.
     if (days.length === 0) {
-        alert("Please select at least one preferred day.");
+        showNotice("availabilityNotice", "Please select at least one preferred day.", "error", true);
         return;
     }
 
     if (!startTime || !endTime || startTime >= endTime) {
-        alert("Please provide a valid start and end time.");
+        showNotice("availabilityNotice", "Please provide a valid start and end time.", "error", true);
         return;
     }
 
@@ -545,15 +643,20 @@ availabilityForm.addEventListener("submit", async event => {
     await changeSelection("/api/availability", method, { days, startTime, endTime, notes });
 });
 
+// Clear validation feedback when the student edits the form.
+availabilityForm.addEventListener("input", () => clearNotice("availabilityNotice"));
+
 // Allows the student to withdraw an existing availability request.
 withdrawAvailability.addEventListener("click", async () => {
     if (isBusy || !selectionsLoaded || !currentAvailability) {
         return;
     }
 
-    if (confirm("Are you sure you want to withdraw your availability request?")) {
-        await changeSelection("/api/availability", "DELETE");
-    }
+    await changeSelection("/api/availability", "DELETE", null, [
+        "Withdraw your request?",
+        "Your saved availability request will be removed. You can submit a new request at any time.",
+        "Withdraw request", true
+    ]);
 });
 
 // Open saved availability automatically; otherwise keep the optional form collapsed.
@@ -562,6 +665,8 @@ document.getElementById("availableClassesModal").addEventListener("shown.bs.moda
         return;
     }
 
+    clearNotice("selectionNotice");
+    clearNotice("availabilityNotice");
     const collapse = bootstrap.Collapse.getOrCreateInstance(
         document.getElementById("availabilityForm"), { toggle: false }
     );

@@ -946,3 +946,333 @@ body {
         gap: 0.75rem !important;
     }
 }
+
+/* Class management dialogs and feedback */
+.class-management-modal .modal-content {
+    color: #292724;
+    border: 1px solid #E5DED3;
+    border-radius: 0.9rem;
+}
+
+.class-management-modal .modal-header {
+    border-color: #E5DED3;
+    padding: 1.25rem 1.5rem;
+}
+
+.class-management-modal .modal-body {
+    padding: 1.5rem;
+}
+
+.class-management-modal [hidden],
+.dashboard-notice[hidden] {
+    display: none !important;
+}
+
+.class-group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.class-option {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid #E5DED3;
+    border-radius: 8px;
+}
+
+.class-option.is-current {
+    border-color: #9BB6A0;
+}
+
+.class-option-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.class-group-label {
+    margin: 0;
+    color: #8B5E3C;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.class-current-label {
+    background-color: #EDF4EE;
+    color: #365D3D;
+    padding: 0.3rem 0.55rem;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+
+.class-option h3 {
+    font-weight: 600;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #E5DED3;
+}
+
+.class-option p:not(.class-group-label) {
+    color: #514B45;
+    overflow-wrap: anywhere;
+}
+
+.class-option i,
+.availability-card h3 i {
+    color: #8B5E3C;
+}
+
+.class-select-button {
+    margin-top: auto;
+    padding: 0.7rem 1rem;
+}
+
+.class-management-modal .auth-btn:disabled,
+.class-management-modal .availability-toggle:disabled {
+    background-color: #E5DED3;
+    border-color: #E5DED3;
+    color: #514B45;
+    opacity: 1;
+}
+
+.availability-card {
+    padding: 1.25rem !important;
+    border-radius: 8px !important;
+}
+
+.availability-toggle {
+    color: #8B5E3C;
+    border: 1px solid #8B5E3C;
+    padding: 0.6rem 0.9rem;
+}
+
+.availability-toggle:hover {
+    color: #FFFFFF;
+    background-color: #8B5E3C;
+    border-color: #8B5E3C;
+}
+
+.availability-toggle::after {
+    content: "";
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    vertical-align: 0.15em;
+    margin-left: 0.65rem;
+}
+
+.availability-toggle[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+    vertical-align: -0.05em;
+}
+
+.availability-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.availability-day .btn {
+    color: #514B45;
+    background-color: #FFFFFF;
+    border: 1px solid #D9D0C4;
+    padding: 0.6rem 0.8rem;
+    min-height: 44px;
+    font-size: 0.95rem;
+}
+
+.availability-day .btn-check:checked + .btn {
+    background-color: #8B5E3C;
+    border-color: #8B5E3C;
+    color: #FFFFFF;
+}
+
+.availability-day .btn-check:focus-visible + .btn,
+.class-management-modal button:focus-visible,
+.selection-confirmation button:focus-visible,
+.dashboard-notice-text:focus-visible {
+    outline: 2px solid #292724;
+    outline-offset: 3px;
+}
+
+.availability-card .form-control:focus {
+    border-color: #8B5E3C;
+    box-shadow: 0 0 0 0.2rem rgba(139, 94, 60, 0.15);
+}
+
+.availability-card .availability-time .form-select {
+    min-height: 44px;
+    font-size: 0.95rem;
+}
+
+.dashboard-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    border: 1px solid #CBDDCD;
+    background-color: #EDF4EE;
+    color: #365D3D;
+    padding: 0.9rem 1rem;
+    border-radius: 7px;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.dashboard-notice[data-type="error"] {
+    color: #8C3329;
+    background-color: #FBF0ED;
+    border-color: #DFC3BB;
+}
+
+.dashboard-notice > i {
+    flex-shrink: 0;
+    font-size: 1.15rem;
+}
+
+.dashboard-notice-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-notice .btn-close {
+    flex-shrink: 0;
+    padding: 0.4rem;
+    font-size: 0.8rem;
+}
+
+#scheduleNotice {
+    margin: 1rem 1.5rem 0;
+}
+
+.class-saving-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem;
+    color: #514B45;
+    background: #F0EAE1;
+    font-size: 0.9rem;
+    border-radius: 0.9rem 0.9rem 0 0;
+}
+
+/* Native dialog sits in the top layer, above the active Bootstrap modal. */
+.selection-confirmation {
+    width: min(440px, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid #E5DED3;
+    border-radius: 0.9rem;
+    color: #292724;
+    background-color: #FFFFFF;
+}
+
+.selection-confirmation::backdrop {
+    background-color: rgba(41, 39, 36, 0.55);
+}
+
+.confirmation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: #F7F3EC;
+    color: #8B5E3C;
+    font-size: 1.4rem;
+}
+
+.selection-confirmation h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.selection-confirmation p {
+    color: #514B45;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding-top: 1rem;
+    border-top: 1px solid #E5DED3;
+}
+
+.confirmation-actions .btn {
+    margin: 0;
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+}
+
+.confirmation-back {
+    border: 1px solid #D9D0C4;
+    color: #514B45;
+}
+
+.confirmation-back:hover {
+    background-color: #F7F3EC;
+    border-color: #8B5E3C;
+}
+
+.is-destructive .confirmation-icon {
+    background-color: #FBF0ED;
+    color: #8C3329;
+}
+
+.is-destructive .confirmation-accept {
+    background-color: #9B4035;
+    border-color: #9B4035;
+}
+
+.is-destructive .confirmation-accept:hover {
+    background-color: #813128;
+    border-color: #813128;
+}
+
+@media (max-width: 767.98px) {
+    .class-group-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .class-management-modal .modal-header,
+    .class-management-modal .modal-body {
+        padding: 1rem;
+    }
+
+    .class-option,
+    .availability-card {
+        padding: 1rem !important;
+    }
+
+    #scheduleNotice {
+        margin: 1rem 1rem 0;
+    }
+
+    .confirmation-actions .btn {
+        flex: 1 1 auto;
+    }
+}
