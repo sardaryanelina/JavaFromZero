@@ -19,6 +19,7 @@ const bcrypt = require("bcrypt");
 
 // Constructs file and directory paths across operating systems.
 const path = require("path");
+const { randomUUID } = require("node:crypto");
 
 // Loads helpers for private, persistent JSON storage.
 const {
@@ -28,6 +29,8 @@ const {
 
 // Loads persistent server-side session storage.
 const { JsonSessionStore, SESSION_MAX_AGE } = require("./session-store");
+const teaching = require("./teaching");
+const { installTeachingRoutes } = require("./teaching-routes");
 
 // This creates an Express application that will handle requests from the browser.
 const app = express();
@@ -84,6 +87,17 @@ const sessionCookieOptions = {
 // Use a configurable private directory, separate from production deployments.
 const DATA_DIR = resolveDataDirectory(__dirname, process.env.DATA_DIR, isProduction);
 const { usersFile: USERS_FILE, selectionsFile: SELECTIONS_FILE } = initializeStorage(DATA_DIR);
+const teachingStore = teaching.createTeachingStore(DATA_DIR);
+// Assign identifiers to legacy enrollments without granting access or changing the selected group.
+const migratedSelections = validateSelections(readJsonFile(SELECTIONS_FILE));
+let enrollmentMigrationNeeded = false;
+for (const enrollment of migratedSelections.enrollments) {
+    if (!enrollment.selectionId) {
+        enrollment.selectionId = randomUUID();
+        enrollmentMigrationNeeded = true;
+    }
+}
+if (enrollmentMigrationNeeded) saveJsonFile(SELECTIONS_FILE, migratedSelections);
 
 // Defines the available Java course groups.
 const CLASSES = [
@@ -218,30 +232,39 @@ app.use(session({
 // Serve only files located inside the public directory.
 app.use(express.static(path.join(__dirname, "public")));
 
-// Prevents unauthenticated users from accessing protected pages.
+// Look up the account on every protected request. A legacy session is a student
+// session at version zero. Role or password changes invalidate older sessions.
+function authenticatedAccount(req) {
+    const identity = req.session.user;
+    if (!identity || typeof identity.email !== "string") return null;
+    const user = readJsonFile(USERS_FILE).find(u => u.email === identity.email);
+    if (!user || teaching.roleOf(user) !== (identity.role || "student") ||
+        teaching.versionOf(user) !== (identity.authVersion || 0)) return null;
+    return user;
+}
+
 function requireAuth(req, res, next) {
-
-    // Redirect visitors to the login page if no authenticated session exists.
-    if (!req.session.user) {
-        return res.redirect("/login.html");
-    }
-
-    // Allow authenticated students to continue to the requested route.
+    const account = authenticatedAccount(req);
+    if (!account) return res.redirect("/login.html");
+    req.account = account;
     next();
 }
 
-// Protects API endpoints that require an authenticated student.
-function requireApiAuth(req, res, next) {
-
-    // Reject requests without an authenticated session.
-    if (!req.session.user) {
-        return res.status(401).json({
-            message: "Authentication required."
-        });
-    }
-
-    // Allow authenticated requests to continue.
+function requireAccount(req, res, next) {
+    const account = authenticatedAccount(req);
+    if (!account) return res.status(401).json({ message: "Authentication required." });
+    req.account = account;
     next();
+}
+
+// Existing enrollment and availability endpoints are student-only.
+function requireApiAuth(req, res, next) {
+    requireAccount(req, res, () => {
+        if (teaching.roleOf(req.account) !== "student") {
+            return res.status(403).json({ message: "Student access required." });
+        }
+        next();
+    });
 }
 
 // Validates student availability request information.
@@ -298,25 +321,22 @@ app.get("/dashboard.html", requireAuth, (req, res) => {
     // Prevent the browser from caching the private dashboard.
     res.set("Cache-Control", "no-store");
 
+    if (teaching.roleOf(req.account) === "instructor") return res.redirect("/instructor.html");
     // Send the protected dashboard HTML file to the authenticated student.
     res.sendFile(path.join(__dirname, "private", "dashboard.html"));
 });
 
-// Returns the authenticated student's information.
-app.get("/api/me", (req, res) => {
-
-    // Prevent caching of private student information.
+// The same public Dashboard link works for both roles.
+app.get("/instructor.html", requireAuth, (req, res) => {
     res.set("Cache-Control", "no-store");
+    if (teaching.roleOf(req.account) !== "instructor") return res.status(403).send("Instructor access required.");
+    res.sendFile(path.join(__dirname, "private", "instructor.html"));
+});
 
-    // Reject requests from unauthenticated visitors.
-    if (!req.session.user) {
-        return res.status(401).json({
-            message: "Authentication required."
-        });
-    }
-
-    // Return the student's name and email from the session.
-    res.json(req.session.user);
+// Return only safe fields, with current profile information and role.
+app.get("/api/me", requireAccount, (req, res) => {
+    const { name, email } = req.account;
+    res.json({ name, email, role: teaching.roleOf(req.account) });
 });
 
 // Handles student logout requests.
@@ -364,9 +384,9 @@ app.post("/api/register", (req, res) => {
     }
 
     // Reject fields containing only whitespace.
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    if (!name.trim() || !email.trim() || !password.trim() || name.trim().length > 120 || email.trim().length > 254) {
         return res.status(400).json({
-            message: "Fields cannot contain only whitespace."
+            message: "Enter a valid name (up to 120 characters), email and password."
         });
     }
 
@@ -429,7 +449,9 @@ app.post("/api/register", (req, res) => {
         const newUser = {
             name: name.trim(),
             email: normalizedEmail,
-            password: hashedPassword
+            password: hashedPassword,
+            role: "student",
+            authVersion: 0
         };
 
         // Add the new student account to the existing users array.
@@ -522,7 +544,9 @@ app.post("/api/login", (req, res) => {
         // Store the authenticated student's identity in the session.
         req.session.user = {
             name: user.name,
-            email: user.email
+            email: user.email,
+            role: teaching.roleOf(user),
+            authVersion: teaching.versionOf(user)
         };
 
         // Save the session before confirming successful login.
@@ -543,7 +567,21 @@ app.post("/api/login", (req, res) => {
 
 // Returns the available course groups to authenticated students.
 app.get("/api/classes", requireApiAuth, (req, res) => {
-    res.json(CLASSES);
+    const data = teachingStore.read();
+    const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const clock = value => {
+        const [hour, minute] = value.split(":");
+        return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? "PM" : "AM"}`;
+    };
+    res.json(CLASSES.map(base => {
+        const sessions = teaching.groupSessions(data, base.id).filter(s => !s.cancelled)
+            .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+        if (!sessions.length) return { ...base, days: "No scheduled sessions", time: "Not scheduled", startDate: null };
+        const days = [...new Set(sessions.map(s => weekdays[new Date(s.date + "T00:00:00Z").getUTCDay()]))];
+        const times = [...new Set(sessions.map(s => `${clock(s.start)}–${clock(s.end)}`))];
+        return { ...base, days: days.length <= 2 ? days.join(" & ") : "Varies by session",
+            time: times.length === 1 ? times[0] : "Varies by session", startDate: sessions[0].date };
+    }));
 });
 
 // Retrieves the authenticated student's class enrollment.
@@ -629,7 +667,9 @@ app.post("/api/enrollment", requireApiAuth, (req, res) => {
         // Create the student's enrollment record.
         const enrollment = {
             email: email,
-            classId: selectedClass.id
+            classId: selectedClass.id,
+            selectionId: randomUUID(),
+            access: "pending"
         };
 
         // Add the student's new enrollment.
@@ -713,7 +753,11 @@ app.put("/api/enrollment", requireApiAuth, (req, res) => {
         }
 
         // Update the student's class selection.
-        enrollment.classId = selectedClass.id;
+        if (enrollment.classId !== selectedClass.id) {
+            enrollment.classId = selectedClass.id;
+            enrollment.selectionId = randomUUID();
+            enrollment.access = "pending";
+        }
 
         // Safely save the updated enrollments.
         saveSelections(selections);
@@ -1012,6 +1056,17 @@ app.delete("/api/availability", requireApiAuth, (req, res) => {
             message: "Unable to withdraw availability."
         });
     }
+});
+
+// Install instructor, learning library, payment and account routes behind the same security middleware.
+installTeachingRoutes(app, {
+    store: teachingStore,
+    readUsers: () => readJsonFile(USERS_FILE),
+    saveUsers: users => saveJsonFile(USERS_FILE, users),
+    readSelections, saveSelections, requireAccount, bcrypt,
+    passwordLimiter: rateLimit({ windowMs: 15 * 60 * 1000, limit: 10,
+        standardHeaders: "draft-8", legacyHeaders: false,
+        message: { message: "Too many password change attempts. Please try again later." } })
 });
 
 // Handle malformed or oversized request bodies without exposing server details.

@@ -19,6 +19,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
 
     <header>
         <nav class="navbar dashboard-navbar" aria-label="Main navigation">
@@ -28,7 +29,8 @@
                 <!-- Student account navigation -->
                 <div class="dashboard-nav-actions d-flex align-items-center flex-wrap gap-3">
 
-                    <a class="nav-link" href="#" id="account-link">
+                    <button class="btn nav-link teaching-nav-button" type="button" id="notificationButton" aria-haspopup="dialog"><i class="bi bi-bell me-2" aria-hidden="true"></i>Notifications <span id="notificationCount" class="teaching-count" hidden></span></button>
+                    <a class="nav-link" href="#" id="account-link" aria-haspopup="dialog">
                         <i class="bi bi-person-circle me-2" aria-hidden="true"></i>My account
                     </a>
 
@@ -41,7 +43,7 @@
         </nav>
     </header>
 
-    <main class="flex-grow-1">
+    <main id="main-content" tabindex="-1" class="flex-grow-1">
         <section class="dashboard-section" aria-labelledby="dashboard-title">
             <div class="container">
                 <h1 id="dashboard-title">Hi, Student!</h1>
@@ -74,59 +76,46 @@
                         data-bs-toggle="modal" data-bs-target="#availableClassesModal" disabled>
                         Browse available classes
                     </button>
+                    <div id="studentNextClass" class="teaching-next" hidden>
+                        <p class="teaching-eyebrow">NEXT CLASS</p>
+                        <p id="studentNextLesson" class="fw-semibold mb-1"></p>
+                        <p class="small mb-2">Course access: <span id="studentAccessState" class="teaching-state"></span></p>
+                        <p id="studentNextTime" class="mb-2"></p>
+                        <a id="studentZoomLink" class="btn auth-btn" target="_blank" rel="noopener noreferrer" hidden><i class="bi bi-camera-video me-2" aria-hidden="true"></i>Join Zoom class</a>
+                        <p id="studentZoomStatus" class="small mb-2"></p>
+                        <button type="button" id="studentClassDatesButton" class="btn teaching-secondary" aria-haspopup="dialog">View all class dates</button>
+                    </div>
+                </section>
+                <div id="studentTeachingNotice" class="teaching-notice" role="status" tabindex="-1" hidden></div>
+                <section class="dashboard-card teaching-payment-summary mb-4" aria-labelledby="paymentsTitle" id="studentPaymentCard" hidden>
+                    <div class="dashboard-schedule-header"><h2 id="paymentsTitle"><i class="bi bi-wallet2" aria-hidden="true"></i> My payments</h2><span class="teaching-state" id="paymentStatus"></span></div>
+                    <div id="paymentSummary" class="mb-3"></div>
+                    <button type="button" class="btn teaching-secondary" id="studentPaymentsButton" aria-haspopup="dialog">View payment details</button>
                 </section>
 
-                <!-- Learning resources remain separate from class management. -->
+                <!-- Learning resources are loaded from an authorized API, never hardcoded. -->
                 <section class="dashboard-resources" aria-labelledby="resources-title">
                     <h2 id="resources-title">Learning resources</h2>
-                    <p class="dashboard-resources-intro">Everything you need for your Java course.</p>
+                    <p class="dashboard-resources-intro" id="resourceAccessText" role="status">Loading course access…</p>
                     <div class="row g-4">
-
                         <div class="col-md-6 col-lg-4">
-                            <a href="https://drive.google.com/drive/folders/139JdDVGglQ1jRyWz4yvL2uJZmgTkTIVr"
-                                target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
-                                <div class="dashboard-card dashboard-resource-card">
-                                    <i class="bi bi-book" aria-hidden="true"></i>
-                                    <h3>Course materials</h3>
-                                    <p>Lessons and downloadable resources</p>
-                                    <span class="resource-link-label">
-                                        Open resources <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                                        <span class="visually-hidden"> (opens in a new tab)</span>
-                                    </span>
-                                </div>
-                            </a>
+                            <button type="button" class="dashboard-card dashboard-resource-card dashboard-card-button teaching-resource-button" data-library="notes" aria-haspopup="dialog" disabled>
+                                <i class="bi bi-book" aria-hidden="true"></i><h3>Lecture notes</h3><p>Lessons and downloadable resources</p>
+                                <span class="resource-link-label" data-resource-count>Checking access…</span>
+                            </button>
                         </div>
-
                         <div class="col-md-6 col-lg-4">
-                            <a href="https://drive.google.com/drive/folders/1f3AXaWYICIZ4c5w4Vhrbz60Z1M5je0P6"
-                                target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
-                                <div class="dashboard-card dashboard-resource-card">
-                                    <i class="bi bi-play-circle" aria-hidden="true"></i>
-                                    <h3>Video lessons</h3>
-                                    <p>Watch your recorded Java lessons</p>
-                                    <span class="resource-link-label">
-                                        Open resources <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                                        <span class="visually-hidden"> (opens in a new tab)</span>
-                                    </span>
-                                </div>
-                            </a>
+                            <button type="button" class="dashboard-card dashboard-resource-card dashboard-card-button teaching-resource-button" data-library="recording" aria-haspopup="dialog" disabled>
+                                <i class="bi bi-play-circle" aria-hidden="true"></i><h3>Video lessons</h3><p>Watch your group’s recorded Java lessons</p>
+                                <span class="resource-link-label" data-resource-count>Checking access…</span>
+                            </button>
                         </div>
-
                         <div class="col-md-6 col-lg-4">
-                            <a href="https://drive.google.com/drive/folders/1R2PHI_IU6XLZVs5BSPFRHnDqnbtzWHfJ"
-                                target="_blank" rel="noopener noreferrer" class="dashboard-card-link">
-                                <div class="dashboard-card dashboard-resource-card">
-                                    <i class="bi bi-code-slash" aria-hidden="true"></i>
-                                    <h3>Exercises</h3>
-                                    <p>Practice your programming skills</p>
-                                    <span class="resource-link-label">
-                                        Open resources <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                                        <span class="visually-hidden"> (opens in a new tab)</span>
-                                    </span>
-                                </div>
-                            </a>
+                            <button type="button" class="dashboard-card dashboard-resource-card dashboard-card-button teaching-resource-button" data-library="exercises" aria-haspopup="dialog" disabled>
+                                <i class="bi bi-code-slash" aria-hidden="true"></i><h3>Exercises</h3><p>Practice your programming skills</p>
+                                <span class="resource-link-label" data-resource-count>Checking access…</span>
+                            </button>
                         </div>
-
                     </div>
                 </section>
             </div>
@@ -451,6 +440,44 @@
         </div>
     </dialog>
 
+    <dialog id="studentClassDatesDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="studentClassDatesTitle">
+        <div class="teaching-dialog-header"><h2 id="studentClassDatesTitle">Class dates</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><p class="text-muted">Current class schedule · Montreal time (ET).</p><div id="studentClassDates" class="teaching-list"></div></div>
+    </dialog>
+    <dialog id="libraryDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="libraryTitle">
+        <div class="teaching-dialog-header"><h2 id="libraryTitle">Learning resources</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><p id="libraryDescription" class="text-muted"></p><div id="libraryList" class="teaching-list"></div></div>
+    </dialog>
+    <dialog id="studentPaymentsDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="studentPaymentsTitle">
+        <div class="teaching-dialog-header"><h2 id="studentPaymentsTitle">My payments</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><p>Payments are made by Interac e-Transfer and verified by your instructor.</p><p id="interacDetails"></p><h3 class="h5">Payment periods</h3><div id="studentPaymentPeriods" class="teaching-list"></div><h3 class="h5 mt-4">Recorded payments</h3><div id="studentPaymentHistory" class="teaching-list"></div></div>
+    </dialog>
+    <dialog id="notificationsDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="notificationsTitle">
+        <div class="teaching-dialog-header"><h2 id="notificationsTitle">Notifications</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><div id="notificationNotice" class="teaching-notice" role="status" tabindex="-1" hidden></div><div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"><p id="notificationUnreadSummary" class="small text-muted mb-0" role="status"></p><button type="button" id="markNotifications" class="btn teaching-text-action">Mark all as read</button></div><div id="notificationsList" class="teaching-list"></div></div>
+    </dialog>
+    <dialog id="accountDialog" class="teaching-dialog" aria-labelledby="accountTitle">
+        <div class="teaching-dialog-header"><h2 id="accountTitle">My account</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body">
+            <p id="accountRole" class="teaching-eyebrow"></p>
+            <div class="teaching-notice" id="accountNotice" role="status" tabindex="-1" hidden></div>
+            <form id="accountNameForm" class="teaching-form">
+                <label for="accountName">Full name</label><input class="form-control" id="accountName" maxlength="120" required autocomplete="name">
+                <label for="accountEmail">Email address</label><input class="form-control" id="accountEmail" type="email" readonly>
+                <button type="submit" class="btn auth-btn" disabled>Save name</button>
+            </form>
+            <hr>
+            <h3 class="h5">Change password</h3>
+            <p class="small text-muted">After changing your password, you will need to log in again on all devices.</p>
+            <form id="accountPasswordForm" class="teaching-form">
+                <label for="accountCurrentPassword">Current password</label><input class="form-control" id="accountCurrentPassword" type="password" autocomplete="current-password" required>
+                <label for="accountNewPassword">New password</label><input class="form-control" id="accountNewPassword" type="password" minlength="8" autocomplete="new-password" required>
+                <label for="accountConfirmPassword">Confirm new password</label><input class="form-control" id="accountConfirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+                <button type="submit" class="btn auth-btn" disabled>Change password</button>
+            </form>
+        </div>
+    </dialog>
+
     <footer class="site-footer">
         <div class="container">
             <p>© 2026 Java by Elina</p>
@@ -462,6 +489,9 @@
     </script>
 
     <!-- Custom JavaScript for student dashboard functionality -->
+    <script src="/js/platform.js"></script>
+    <script src="/js/account.js"></script>
+    <script src="/js/student-teaching.js"></script>
     <script src="/js/dashboard.js"></script>
 </body>
 

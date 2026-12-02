@@ -95,6 +95,7 @@ let currentAvailability = null;
 let selectionsLoaded = false;
 let isBusy = false;
 let isSaving = false;
+let refreshingSelections = false;
 
 // Display a dismissible notification without interrupting the student.
 function showNotice(id, message, type = "success", focus = false) {
@@ -328,7 +329,7 @@ function renderScheduleSummary(hasError = false) {
         summaryHeading.textContent = `${selectedClass.group} — ${selectedClass.name}`;
         summaryDays.textContent = selectedClass.days;
         summaryTime.textContent = `${selectedClass.time} (Montreal time)`;
-        summaryDate.textContent = `Starts ${formatClassDate(selectedClass.startDate)}`;
+        summaryDate.textContent = selectedClass.startDate ? `Starts ${formatClassDate(selectedClass.startDate)}` : "No scheduled classes";
         summaryDateRow.hidden = false;
         summaryDetails.hidden = false;
         summaryAction.textContent = "Manage schedule";
@@ -404,9 +405,9 @@ function renderSchedule() {
         `${selectedClass.time} (Montreal time)`;
 
     // Format the starting date for a more readable display.
-    const formattedDate = formatClassDate(selectedClass.startDate);
+    const formattedDate = selectedClass.startDate ? formatClassDate(selectedClass.startDate) : null;
 
-    document.getElementById("selectedClassDate").textContent = `Starts ${formattedDate}`;
+    document.getElementById("selectedClassDate").textContent = formattedDate ? `Starts ${formattedDate}` : "No scheduled classes";
     document.getElementById("cancelEnrollment").addEventListener("click", cancelEnrollment);
 }
 
@@ -428,7 +429,7 @@ function renderSelections() {
             document.getElementById(`group${letter}Card`).classList.toggle("is-current", currentEnrollment?.classId === item.id);
             document.getElementById(`group${letter}Days`).textContent = item.days;
             document.getElementById(`group${letter}Time`).textContent = item.time;
-            document.getElementById(`group${letter}Date`).textContent = `Starts ${formatClassDate(item.startDate)}`;
+            document.getElementById(`group${letter}Date`).textContent = item.startDate ? `Starts ${formatClassDate(item.startDate)}` : "No scheduled classes";
         }
     }
 
@@ -472,6 +473,8 @@ function renderSelections() {
 
 // Refreshes both selections before enabling any student actions.
 async function refreshStudentSelections() {
+    if (refreshingSelections) return false;
+    refreshingSelections = true;
     selectionsLoaded = false;
     updateControls();
 
@@ -496,16 +499,19 @@ async function refreshStudentSelections() {
         renderSelections();
         renderScheduleSummary();
         selectionsLoaded = true;
+        document.dispatchEvent(new Event("student-selection-updated"));
         return true;
 
     } catch (error) {
         console.error("Student selection loading error:", error);
         renderScheduleSummary(true);
+        document.dispatchEvent(new Event("student-selection-updated"));
         scheduleContent.textContent = "Unable to load your schedule. Please refresh the page.";
         availabilityStatus.textContent = "Unable to load your selections. Please refresh the page.";
         return false;
 
     } finally {
+        refreshingSelections = false;
         updateControls();
     }
 }
@@ -545,6 +551,7 @@ async function changeSelection(url, method, body, confirmation = null) {
         if (confirmation && !await confirmSelection(...confirmation)) return;
         isSaving = true;
         updateControls();
+        document.dispatchEvent(new Event("student-selection-changing"));
         const options = { method: method };
         if (body) {
             options.headers = { "Content-Type": "application/json" };
@@ -570,6 +577,7 @@ async function changeSelection(url, method, body, confirmation = null) {
         isSaving = false;
         isBusy = false;
         updateControls();
+        document.dispatchEvent(new Event("student-selection-updated"));
         if (!saved && trigger?.isConnected && !trigger.disabled && !document.activeElement?.closest(".dashboard-notice")) {
             trigger.focus();
         }
@@ -677,6 +685,24 @@ document.getElementById("availableClassesModal").addEventListener("shown.bs.moda
         collapse.hide();
     }
 });
+
+// Refresh the schedule and the teaching panel together when the page is revisited.
+// Do not reset the availability form while a class-management dialog is open.
+function refreshDashboardOnReturn() {
+    if (document.hidden || isBusy || refreshingSelections) return;
+    if (document.querySelector('.class-management-modal.show, dialog[open]')) {
+        // Still recheck protected resources and access, without changing the draft.
+        document.dispatchEvent(new Event('student-selection-updated'));
+        return;
+    }
+    refreshStudentSelections();
+}
+
+window.addEventListener('pageshow', event => {
+    if (event.persisted) refreshDashboardOnReturn();
+});
+document.addEventListener('visibilitychange', refreshDashboardOnReturn);
+setInterval(refreshDashboardOnReturn, 60000);
 
 // Load the student's current selections when the dashboard opens.
 scheduleContent.textContent = "Loading your schedule...";

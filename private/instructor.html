@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor dashboard | Java by Elina</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 instructor-page">
+    <a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
+    <header><nav class="navbar dashboard-navbar" aria-label="Main navigation"><div class="container">
+        <a class="navbar-brand" href="/index.html">Java by Elina</a>
+        <div class="dashboard-nav-actions d-flex align-items-center flex-wrap gap-3">
+            <a class="nav-link" href="#" id="account-link" aria-haspopup="dialog"><i class="bi bi-person-circle me-2" aria-hidden="true"></i>My account</a>
+            <button type="button" class="btn logout-btn" id="instructorLogout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Log out</button>
+        </div>
+    </div></nav></header>
+    <main id="main-content" tabindex="-1" class="flex-grow-1 teaching-main"><div class="container dashboard-section">
+        <p class="teaching-eyebrow mb-2">INSTRUCTOR DASHBOARD</p>
+        <h1 id="dashboard-title" class="mb-2">Teaching overview</h1>
+        <p class="text-muted mb-4">Manage your classes, students and learning resources.</p>
+        <div id="instructorNotice" class="teaching-notice" role="status" tabindex="-1" hidden></div>
+        <div id="instructorLoading" class="dashboard-card mb-4" role="status">Loading your teaching overview…</div>
+        <div id="instructorApp" hidden>
+            <nav class="teaching-tabs mb-4" aria-label="Teaching management">
+                <button type="button" class="btn teaching-tab" data-panel="overview" aria-controls="panel-overview" aria-pressed="true"><i class="bi bi-grid" aria-hidden="true"></i> Overview</button>
+                <button type="button" class="btn teaching-tab" data-panel="students" aria-controls="panel-students" aria-pressed="false"><i class="bi bi-people" aria-hidden="true"></i> Students</button>
+                <button type="button" class="btn teaching-tab" data-panel="classes" aria-controls="panel-classes" aria-pressed="false"><i class="bi bi-calendar3" aria-hidden="true"></i> Classes &amp; Zoom</button>
+                <button type="button" class="btn teaching-tab" data-panel="materials" aria-controls="panel-materials" aria-pressed="false"><i class="bi bi-book" aria-hidden="true"></i> Course materials</button>
+                <button type="button" class="btn teaching-tab" data-panel="payments" aria-controls="panel-payments" aria-pressed="false"><i class="bi bi-wallet2" aria-hidden="true"></i> Payments</button>
+                <button type="button" class="btn teaching-tab" data-panel="availability" aria-controls="panel-availability" aria-pressed="false"><i class="bi bi-clock" aria-hidden="true"></i> Availability</button>
+                <button type="button" class="btn teaching-tab" data-panel="notifications" aria-controls="panel-notifications" aria-pressed="false"><i class="bi bi-bell" aria-hidden="true"></i> Notifications</button>
+            </nav>
+            <section id="panel-overview" aria-label="Teaching overview">
+            <div class="row g-3 mb-4" id="instructorStats" aria-label="Teaching overview"></div>
+            <section class="dashboard-card mb-4" aria-labelledby="nextClassesTitle">
+                <h2 id="nextClassesTitle" class="h5 mt-0"><i class="bi bi-calendar-event me-2" aria-hidden="true"></i>Upcoming classes</h2>
+                <div id="instructorNextClasses" class="teaching-list teaching-upcoming-grid"></div>
+            </section>
+            </section>
+            <section class="dashboard-card teaching-panel" id="panel-students" aria-labelledby="studentsTitle" hidden>
+                <h2 id="studentsTitle" class="h4 mt-0">Students</h2>
+                <p class="text-muted">Approve enrolled students, suspend access, or restore access. Update their restricted Google Drive folder sharing separately.</p>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><label for="studentSearch" class="form-label">Search students</label><input id="studentSearch" class="form-control" placeholder="Name or email" type="search"></div>
+                    <div class="col-md-4"><label for="studentFilter" class="form-label">Group</label><select id="studentFilter" class="form-select"><option value="all">All students</option><option value="group-a">Group A</option><option value="group-b">Group B</option><option value="waiting">Waiting for a class</option><option value="none">No class selected</option></select></div>
+                    <div class="col-md-4"><label for="studentAccessFilter" class="form-label">Course access</label><select id="studentAccessFilter" class="form-select"><option value="all">All statuses</option><option value="pending">Awaiting approval</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="not-enrolled">Not enrolled</option></select></div>
+                </div>
+                <div class="management-tools mb-3"><div><label for="studentSort" class="form-label">Sort by</label><select id="studentSort" class="form-select"><option value="registration">Registration order</option><option value="recent">Newest registration first</option><option value="name">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="access">Course access</option></select></div></div>
+                <div id="instructorStudents"></div><div id="studentPager" class="management-pagination"></div>
+            </section>
+            <section class="dashboard-card teaching-panel" id="panel-classes" aria-labelledby="classesTitle" hidden>
+                <h2 id="classesTitle" class="h4 mt-0">Classes &amp; Zoom</h2>
+                <p class="text-muted">Manage the two existing groups and their 18 individual class sessions. All dates and times are Montreal time (ET).</p>
+                <label for="classGroup" class="form-label">Select group</label><select id="classGroup" class="form-select mb-4"><option value="group-a">Group A</option><option value="group-b">Group B</option></select>
+                <form id="groupForm" class="teaching-form">
+                    <h3 class="h5">Group settings</h3>
+                    <label for="zoomUrl">Recurring Zoom participant link</label><input type="url" id="zoomUrl" class="form-control" maxlength="2000" placeholder="https://...zoom.us/j/…">
+                    <p class="small text-muted mb-1">Use the participant link, not the host start link. Enable the waiting room in Zoom.</p>
+                    <button type="submit" class="btn auth-btn">Save Zoom settings</button>
+                </form>
+                <hr class="my-4">
+                <h3 class="h5">Class schedule</h3>
+
+                <div class="management-toolbar"><p class="small text-muted mb-0">Select Edit to change a session or cancel it.</p><div><label for="sessionFilter" class="form-label">Sessions</label><select id="sessionFilter" class="form-select"><option value="all">All sessions</option><option value="upcoming">Upcoming</option><option value="past">Past sessions</option><option value="cancelled">Canceled</option></select></div></div><div id="classScheduleList"></div><div id="sessionPager" class="management-pagination"></div>
+            </section>
+            <section class="dashboard-card teaching-panel" id="panel-materials" aria-labelledby="materialsTitle" hidden>
+                <h2 id="materialsTitle" class="h4 mt-0">Course materials</h2>
+                <p class="text-muted">Lecture notes and exercises are shared with active students in both groups. Recordings are restricted to the selected group. Enter or replace Google Drive links; clear a link to unpublish it.</p>
+                <p class="teaching-hint">Before saving, check that the file or folder is restricted to the appropriate student email addresses in Google Drive. Publishing here does not change Drive permissions.</p>
+
+                <div class="management-toolbar mb-3"><p id="lessonPublicationCount" class="small text-muted mb-0"></p><div><label for="lessonFilter" class="form-label">Publication status</label><select id="lessonFilter" class="form-select"><option value="all">All lessons</option><option value="published">Has published resources</option><option value="missing">Missing resources</option><option value="complete">All resources published</option><option value="none">Not published</option></select></div></div><div id="instructorLessonList"></div><div id="lessonPager" class="management-pagination"></div>
+            </section>
+            <section class="dashboard-card teaching-panel" id="panel-payments" aria-labelledby="paymentManageTitle" hidden>
+                <h2 id="paymentManageTitle" class="h4 mt-0">Payments</h2>
+                <p class="text-muted">Record received Interac e-Transfers manually. Payment periods cover four classes, with two classes in the final period. Due dates are two days before the first scheduled class in each period.</p>
+                <details class="management-settings mb-3"><summary>Group payment settings</summary><form id="paymentSettingsForm" class="teaching-form">
+                    
+                    <label for="paymentGroup">Select group</label><select id="paymentGroup" class="form-select"><option value="group-a">Group A</option><option value="group-b">Group B</option></select>
+                    <label for="lessonRate">Fee per lesson (CAD)</label><input type="number" id="lessonRate" class="form-control" min="0.01" max="10000" step="0.01" placeholder="Not set">
+                    <label for="interacEmail">Interac e-Transfer recipient email</label><input type="email" id="interacEmail" class="form-control" maxlength="254" placeholder="Enter your payment email">
+                    <button type="submit" class="btn auth-btn">Save payment settings</button>
+                </form></details>
+                <hr class="my-4">
+                <h3 class="h5">Student payments</h3>
+                <label for="paymentStudentSearch" class="form-label">Find student</label><input id="paymentStudentSearch" type="search" class="form-control mb-2" placeholder="Name or email"><label for="paymentStudent" class="form-label">Student</label><select id="paymentStudent" class="form-select mb-4"></select>
+                <div id="paymentPeriodsList" class="teaching-list mb-4"></div>
+                <form id="recordPaymentForm" class="teaching-form" hidden>
+                    <h3 class="h5">Record a received payment</h3>
+                    <label for="paymentPeriod">Payment period</label><select id="paymentPeriod" class="form-select"></select>
+                    <label for="paymentAmount">Amount received (CAD)</label><input type="number" id="paymentAmount" class="form-control" min="0.01" max="100000" step="0.01" required>
+                    <label for="paymentDate">Date received</label><input type="date" id="paymentDate" class="form-control" required>
+                    <label for="paymentNotes">Private notes (optional)</label><textarea id="paymentNotes" class="form-control" rows="2" maxlength="500"></textarea>
+                    <button type="submit" class="btn auth-btn">Record payment</button>
+                </form>
+                <h3 class="h5 mt-4">Recorded payments</h3><div id="instructorPaymentHistory"></div><div id="paymentPager" class="management-pagination"></div>
+            </section>
+            <section class="dashboard-card teaching-panel" id="panel-availability" aria-labelledby="availabilityManageTitle" hidden>
+                <h2 id="availabilityManageTitle" class="h4 mt-0">Availability requests</h2><p class="text-muted">Review students' requested days, time ranges and notes. Contact them using their registered email or an in-app message.</p><label for="availabilitySearch" class="form-label">Find student</label><input id="availabilitySearch" type="search" class="form-control mb-3" placeholder="Name or email"><div id="instructorAvailability"></div><div id="availabilityPager" class="management-pagination"></div>
+            </section>
+            <section class="dashboard-card teaching-panel" id="panel-notifications" aria-labelledby="noticeManageTitle" hidden>
+                <h2 id="noticeManageTitle" class="h4 mt-0">Notifications</h2><p class="text-muted">Send an in-app announcement, class reminder or payment reminder. Automatic reminders appear when students visit their dashboard. Email delivery is not enabled.</p>
+
+                <div class="management-toolbar mb-3"><h3 class="h5 mb-0">Notification history</h3><button type="button" id="composeNotice" class="btn auth-btn m-0"><i class="bi bi-plus-lg" aria-hidden="true"></i> Compose message</button></div><div class="row g-3 mb-3"><div class="col-md-8"><label for="noticeSearch" class="form-label">Search history</label><input id="noticeSearch" type="search" class="form-control" placeholder="Subject or message"></div><div class="col-md-4"><label for="noticeType" class="form-label">Category</label><select id="noticeType" class="form-select"><option value="all">All notifications</option><option value="payment">Payments</option><option value="class">Classes</option><option value="materials">Learning materials</option><option value="access">Course access</option><option value="other">Other messages</option></select></div></div><div id="instructorNoticeHistory"></div><div id="noticePager" class="management-pagination"></div>
+            </section>
+        </div>
+    </div></main>
+    <dialog id="sessionEditDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="sessionEditDialogTitle">
+        <div class="teaching-dialog-header"><h2 id="sessionEditDialogTitle">Edit class session</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><div id="sessionEditDialogNotice" class="teaching-notice" role="status" tabindex="-1" hidden></div>
+                <form id="sessionForm" class="teaching-form">
+                    <label for="classLesson">Class session</label><select id="classLesson" class="form-select"></select>
+                    <label for="classDate">Class date</label><input type="date" id="classDate" class="form-control" required>
+                    <div class="row g-3"><div class="col-sm-6"><label for="classStart" class="form-label">Starts at</label><input type="time" id="classStart" class="form-control" required></div><div class="col-sm-6"><label for="classEnd" class="form-label">Ends at</label><input type="time" id="classEnd" class="form-control" required></div></div>
+                    <div class="form-check"><input type="checkbox" id="classCancelled" class="form-check-input"><label for="classCancelled" class="form-check-label">Cancel this class (uncheck to restore or reschedule)</label></div>
+                    <p class="form-text">Cancellation is temporary. Reschedule the lesson later; the fixed 18-lesson tuition is not reduced.</p>
+                    <button type="submit" class="btn auth-btn">Save class schedule</button>
+                </form>
+        </div>
+    </dialog>
+    <dialog id="lessonEditDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="lessonEditDialogTitle">
+        <div class="teaching-dialog-header"><h2 id="lessonEditDialogTitle">Edit lesson materials</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><div id="lessonEditDialogNotice" class="teaching-notice" role="status" tabindex="-1" hidden></div>
+                <form id="lessonForm" class="teaching-form">
+                    <label for="lessonNumber">Lesson</label><select id="lessonNumber" class="form-select"></select>
+                    <label for="lessonTitle">Lesson title</label><input id="lessonTitle" class="form-control" required maxlength="160">
+                    <label for="lectureNotesUrl">Lecture notes — shared link</label><input id="lectureNotesUrl" class="form-control" type="url" maxlength="2000" placeholder="https://drive.google.com/…">
+                    <label for="exercisesUrl">Exercises — shared link</label><input id="exercisesUrl" class="form-control" type="url" maxlength="2000" placeholder="https://drive.google.com/…">
+                    <label for="videoAUrl">Group A — recording link</label><input id="videoAUrl" class="form-control" type="url" maxlength="2000" placeholder="https://drive.google.com/…">
+                    <label for="videoBUrl">Group B — recording link</label><input id="videoBUrl" class="form-control" type="url" maxlength="2000" placeholder="https://drive.google.com/…">
+                    <button type="submit" class="btn auth-btn">Save and publish lesson</button>
+                </form>
+        </div>
+    </dialog>
+    <dialog id="composeDialog" class="teaching-dialog teaching-dialog-wide" aria-labelledby="composeDialogTitle">
+        <div class="teaching-dialog-header"><h2 id="composeDialogTitle">Compose message</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><div id="composeDialogNotice" class="teaching-notice" role="status" tabindex="-1" hidden></div>
+                <form id="notificationForm" class="teaching-form">
+                    <label for="noticeAudience">Send to</label><select id="noticeAudience" class="form-select"><option value="student">Individual student</option><option value="group">Class group</option><option value="all">All registered students</option></select>
+                    <div id="noticeStudentField"><label for="noticeStudent" class="form-label">Student</label><select id="noticeStudent" class="form-select"></select></div>
+                    <div id="noticeGroupField" hidden><label for="noticeGroup" class="form-label">Group</label><select id="noticeGroup" class="form-select"><option value="group-a">Group A</option><option value="group-b">Group B</option></select></div>
+                    <label for="noticeTitle">Title</label><input id="noticeTitle" class="form-control" required maxlength="120" placeholder="Upcoming class or payment reminder">
+                    <label for="noticeMessage">Message</label><textarea id="noticeMessage" class="form-control" required maxlength="1000" rows="4"></textarea>
+                    <button type="submit" class="btn auth-btn">Send notification</button>
+                </form>
+        </div>
+    </dialog>
+    <dialog id="recordDetailsDialog" class="teaching-dialog" aria-labelledby="recordDetailsTitle">
+        <div class="teaching-dialog-header"><h2 id="recordDetailsTitle">Details</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body" id="recordDetailsBody"></div>
+    </dialog>
+    <dialog id="studentManageDialog" class="teaching-dialog" aria-labelledby="studentManageTitle">
+        <div class="teaching-dialog-header"><h2 id="studentManageTitle">Manage student</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body"><div id="studentManageDetails"></div><div id="studentManageActions" class="d-flex flex-wrap gap-2 mt-3"></div></div>
+    </dialog>
+    <dialog id="instructorConfirm" class="teaching-dialog" aria-labelledby="instructorConfirmTitle"><div class="teaching-dialog-body"><h2 class="h5" id="instructorConfirmTitle">Confirm change</h2><p id="instructorConfirmText"></p><div class="d-flex justify-content-end flex-wrap gap-2"><button type="button" id="instructorConfirmBack" class="btn teaching-secondary">Go back</button><button type="button" id="instructorConfirmAccept" class="btn auth-btn m-0">Confirm</button></div></div></dialog>
+    <dialog id="accountDialog" class="teaching-dialog" aria-labelledby="accountTitle">
+        <div class="teaching-dialog-header"><h2 id="accountTitle">My account</h2><button type="button" class="btn-close" data-close-dialog aria-label="Close"></button></div>
+        <div class="teaching-dialog-body">
+            <p id="accountRole" class="teaching-eyebrow"></p>
+            <div class="teaching-notice" id="accountNotice" role="status" tabindex="-1" hidden></div>
+            <form id="accountNameForm" class="teaching-form">
+                <label for="accountName">Full name</label><input class="form-control" id="accountName" maxlength="120" required autocomplete="name">
+                <label for="accountEmail">Email address</label><input class="form-control" id="accountEmail" type="email" readonly>
+                <button type="submit" class="btn auth-btn" disabled>Save name</button>
+            </form>
+            <hr>
+            <h3 class="h5">Change password</h3>
+            <p class="small text-muted">After changing your password, you will need to log in again on all devices.</p>
+            <form id="accountPasswordForm" class="teaching-form">
+                <label for="accountCurrentPassword">Current password</label><input class="form-control" id="accountCurrentPassword" type="password" autocomplete="current-password" required>
+                <label for="accountNewPassword">New password</label><input class="form-control" id="accountNewPassword" type="password" minlength="8" autocomplete="new-password" required>
+                <label for="accountConfirmPassword">Confirm new password</label><input class="form-control" id="accountConfirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+                <button type="submit" class="btn auth-btn" disabled>Change password</button>
+            </form>
+        </div>
+    </dialog>
+    <footer class="site-footer"><div class="container"><p>© 2026 Java by Elina</p></div></footer>
+    <script src="/js/platform.js"></script>
+    <script src="/js/account.js"></script>
+    <script src="/js/instructor.js"></script>
+</body>
+</html>
