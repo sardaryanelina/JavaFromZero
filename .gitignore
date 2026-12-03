@@ -155,3 +155,6 @@ data/
 .DS_Store
 __MACOSX/
 ._*
+
+# Private production configuration
+production.env
