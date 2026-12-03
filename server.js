@@ -12,7 +12,8 @@ const session = require("express-session");
 const helmet = require("helmet");
 
 // Limits repeated authentication requests.
-const { rateLimit } = require("express-rate-limit");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
+const { isIP } = require("node:net");
 
 // Hashes and verifies user passwords securely.
 const bcrypt = require("bcrypt");
@@ -179,9 +180,27 @@ app.use("/api", (req, res, next) => {
     next();
 });
 
+// IIS may append a changing source port to the forwarded client IP.
+// Preserve bare IPv6 addresses and use the library's IPv6 subnet protection.
+function rateLimitKey(req) {
+    let ip = req.ip || "";
+    const bracketed = ip.match(/^\[([^\]]+)\]:\d+$/);
+    const ipv4WithPort = ip.match(/^([^:]+):\d+$/);
+
+    if (bracketed && isIP(bracketed[1]) === 6) {
+        ip = bracketed[1];
+    } else if (ipv4WithPort && isIP(ipv4WithPort[1]) === 4) {
+        ip = ipv4WithPort[1];
+    }
+
+    // Unexpected address formats share a conservative fallback key.
+    return isIP(ip) ? ipKeyGenerator(ip) : "unknown-client";
+}
+
 // Limit repeated login and registration requests from the same IP address.
 // These limits count all attempts. The in-memory counters reset on restart.
 const loginLimiter = rateLimit({
+    keyGenerator: rateLimitKey,
     windowMs: 15 * 60 * 1000,
     limit: 20,
     standardHeaders: "draft-8",
@@ -190,6 +209,7 @@ const loginLimiter = rateLimit({
 });
 
 const registrationLimiter = rateLimit({
+    keyGenerator: rateLimitKey,
     windowMs: 60 * 60 * 1000,
     limit: 10,
     standardHeaders: "draft-8",
@@ -1064,7 +1084,7 @@ installTeachingRoutes(app, {
     readUsers: () => readJsonFile(USERS_FILE),
     saveUsers: users => saveJsonFile(USERS_FILE, users),
     readSelections, saveSelections, requireAccount, bcrypt,
-    passwordLimiter: rateLimit({ windowMs: 15 * 60 * 1000, limit: 10,
+    passwordLimiter: rateLimit({ keyGenerator: rateLimitKey, windowMs: 15 * 60 * 1000, limit: 10,
         standardHeaders: "draft-8", legacyHeaders: false,
         message: { message: "Too many password change attempts. Please try again later." } })
 });
